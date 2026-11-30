@@ -102,7 +102,7 @@ export default async function ProfilPage() {
           <Card>
             <div className="flex flex-wrap items-center gap-4">
               <span
-                className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-blue-600 text-xl font-semibold text-white"
+                className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-[#172B4D] text-xl font-semibold text-white"
                 aria-hidden="true"
               >
                 {inisial || akun.name.charAt(0).toUpperCase()}
@@ -134,7 +134,7 @@ export default async function ProfilPage() {
           {isSiswa && (
             <>
               <div className="grid gap-4 sm:grid-cols-3">
-                <StatCard label="Rata-rata Nilai" value={rata} accent="bg-blue-500" />
+                <StatCard label="Rata-rata Nilai" value={rata} accent="bg-[#2563EB]" />
                 <StatCard
                   label="Kehadiran"
                   value={`${persenHadir}%`}

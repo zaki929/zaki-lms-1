@@ -5,6 +5,7 @@ import { Badge, Card, DataTable, EmptyState, PageHeader } from "@/components/ui"
 import { ActionForm, DeleteForm, EditNilaiForm, Field } from "@/components/forms";
 import { createNilai, deleteNilai } from "@/app/actions";
 import { PRED_TONE, predikat, TIPE_NILAI } from "@/lib/grading";
+import { GenerateNilaiPanel } from "./generate-nilai";
 
 export default async function NilaiPage() {
   const user = await getSession();
@@ -14,10 +15,21 @@ export default async function NilaiPage() {
   const isSiswa = user.role === "SISWA";
   const isGuru = user.role === "GURU";
   const canGrade = user.role === "GURU" || user.role === "ADMIN";
+  const canGenerate = user.role === "ADMIN" || user.role === "KEPSEK" || user.role === "KURIKULUM";
 
   const nilai = await prisma.nilai.findMany({
     where: isSiswa ? { siswaId: user.id } : {},
-    include: { siswa: { select: { id: true, name: true, nis: true } }, guru: { select: { name: true } } },
+    include: {
+      siswa: {
+        select: {
+          id: true,
+          name: true,
+          nis: true,
+          kelasDiikuti: { select: { nama: true } },
+        },
+      },
+      guru: { select: { name: true } },
+    },
     orderBy: { id: "asc" },
   });
 
@@ -46,6 +58,9 @@ export default async function NilaiPage() {
     orderBy: { name: "asc" },
   });
   const tahunAktif = await prisma.tahunAjaran.findFirst({ where: { aktif: true } });
+  const kelasList = canGenerate
+    ? (await prisma.kelas.findMany({ select: { nama: true }, orderBy: { nama: "asc" } })).map((k) => k.nama)
+    : [];
 
   // Tugas untuk dropdown dibatasi ke tugas milik guru yang sedang login.
   const tugasOpsi = await prisma.tugas.findMany({
@@ -60,8 +75,14 @@ export default async function NilaiPage() {
   return (
     <div>
       <PageHeader
-        title="Penilaian"
-        desc={isSiswa ? "Daftar nilai yang sudah masuk." : "Input dan pantau nilai siswa."}
+        title={canGenerate && !canGrade ? "Generate Nilai" : "Penilaian"}
+        desc={
+          isSiswa
+            ? "Daftar nilai yang sudah masuk."
+            : canGenerate && !canGrade
+              ? "Pantau dan generate rekap nilai siswa."
+              : "Input dan pantau nilai siswa."
+        }
       />
 
       <div className="grid gap-6 lg:grid-cols-3">
@@ -131,35 +152,53 @@ export default async function NilaiPage() {
           </Card>
         </div>
 
-        {canGrade && (
-          <div>
-            <ActionForm action={createNilai} title="Input Nilai Baru">
-              <Field
-                label="Siswa"
-                name="siswaId"
-                required
-                options={siswa.map((s) => ({ value: s.id, label: `${s.name} (${s.nis ?? "-"})` }))}
+        {(canGrade || canGenerate) && (
+          <div className="space-y-6">
+            {canGenerate && (
+              <GenerateNilaiPanel
+                kelasList={kelasList}
+                rows={nilaiTerlihat.map((n) => ({
+                  id: n.id,
+                  siswaName: n.siswa.name,
+                  siswaNis: n.siswa.nis,
+                  siswaKelas: n.siswa.kelasDiikuti.map((k) => k.nama),
+                  guruName: n.guru.name,
+                  tipe: n.tipe,
+                  semester: n.semester,
+                  nilai: n.nilai,
+                  catatan: n.catatan,
+                }))}
               />
-              <Field
-                label="Jenis"
-                name="tipe"
-                required
-                defaultValue="HARIAN"
-                options={TIPE_NILAI.map((t) => ({ value: t, label: t }))}
-              />
-              <Field label="Semester" name="semester" type="number" defaultValue={tahunAktif?.semester ?? 1} min={1} max={12} required />
-              <Field label="Nilai (0-100)" name="nilai" type="number" min={0} max={100} step={0.1} required />
-              <Field
-                label="Tugas (untuk nilai bertipe TUGAS)"
-                name="tugasId"
-                hint="Pilih tugas bila nilainya dari pengumpulan tugas."
-                options={[
-                  { value: "", label: "-- tidak ada --" },
-                  ...tugasOpsi.map((t) => ({ value: t.id, label: `${t.judul} (${t.kelas.nama})` })),
-                ]}
-              />
-              <Field label="Catatan" name="catatan" hint="Catatan untuk siswa, opsional." />
-            </ActionForm>
+            )}
+            {canGrade && (
+              <ActionForm action={createNilai} title="Input Nilai Baru">
+                <Field
+                  label="Siswa"
+                  name="siswaId"
+                  required
+                  options={siswa.map((s) => ({ value: s.id, label: `${s.name} (${s.nis ?? "-"})` }))}
+                />
+                <Field
+                  label="Jenis"
+                  name="tipe"
+                  required
+                  defaultValue="HARIAN"
+                  options={TIPE_NILAI.map((t) => ({ value: t, label: t }))}
+                />
+                <Field label="Semester" name="semester" type="number" defaultValue={tahunAktif?.semester ?? 1} min={1} max={12} required />
+                <Field label="Nilai (0-100)" name="nilai" type="number" min={0} max={100} step={0.1} required />
+                <Field
+                  label="Tugas (untuk nilai bertipe TUGAS)"
+                  name="tugasId"
+                  hint="Pilih tugas bila nilainya dari pengumpulan tugas."
+                  options={[
+                    { value: "", label: "-- tidak ada --" },
+                    ...tugasOpsi.map((t) => ({ value: t.id, label: `${t.judul} (${t.kelas.nama})` })),
+                  ]}
+                />
+                <Field label="Catatan" name="catatan" hint="Catatan untuk siswa, opsional." />
+              </ActionForm>
+            )}
           </div>
         )}
       </div>

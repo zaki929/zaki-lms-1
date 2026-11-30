@@ -404,7 +404,7 @@ const STATUS = ["HADIR", "IZIN", "SAKIT", "ALFA"];
 
 async function setAbsensi(fd: FormData): Promise<ActionState> {
   const u = await currentUser();
-  requireRole(u.role, ["ADMIN", "KEPSEK", "KURIKULUM"]);
+  requireRole(u.role, ["ADMIN"]);
 
   const tanggal = str(fd, "tanggal");
   const status = str(fd, "status") || "HADIR";
@@ -457,7 +457,7 @@ const HARI = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
 
 async function createJadwal(fd: FormData): Promise<ActionState> {
   const u = await currentUser();
-  requireRole(u.role, ["ADMIN", "KURIKULUM", "KEPSEK"]);
+  requireRole(u.role, ["ADMIN"]);
 
   const hari = str(fd, "hari");
   const jamMulai = str(fd, "jamMulai");
@@ -482,7 +482,7 @@ async function createJadwal(fd: FormData): Promise<ActionState> {
 
 async function deleteJadwal(fd: FormData): Promise<ActionState> {
   const u = await currentUser();
-  requireRole(u.role, ["ADMIN", "KURIKULUM", "KEPSEK"]);
+  requireRole(u.role, ["ADMIN"]);
 
   const id = str(fd, "id");
   const j = await prisma.jadwal.findUnique({ where: { id } });
@@ -500,7 +500,7 @@ async function deleteJadwal(fd: FormData): Promise<ActionState> {
 /* ---------------- MAPEL ---------------- */
 async function createMapel(fd: FormData): Promise<ActionState> {
   const u = await currentUser();
-  requireRole(u.role, ["ADMIN", "KURIKULUM"]);
+  requireRole(u.role, ["ADMIN"]);
 
   const nama = str(fd, "nama");
   const kode = str(fd, "kode").toUpperCase();
@@ -522,7 +522,7 @@ async function createMapel(fd: FormData): Promise<ActionState> {
 
 async function deleteMapel(fd: FormData): Promise<ActionState> {
   const u = await currentUser();
-  requireRole(u.role, ["ADMIN", "KURIKULUM"]);
+  requireRole(u.role, ["ADMIN"]);
 
   const id = str(fd, "id");
   const [tugas, jadwal] = await Promise.all([
@@ -682,7 +682,7 @@ const TARGETS = ["SEMUA", ...ROLES];
 
 async function createPengumuman(fd: FormData): Promise<ActionState> {
   const u = await currentUser();
-  requireRole(u.role, ["ADMIN", "GURU", "KEPSEK", "KURIKULUM"]);
+  requireRole(u.role, ["ADMIN", "GURU"]);
 
   const judul = str(fd, "judul");
   const isi = str(fd, "isi");
@@ -699,7 +699,7 @@ async function createPengumuman(fd: FormData): Promise<ActionState> {
 
 async function updateJadwal(fd: FormData): Promise<ActionState> {
   const u = await currentUser();
-  requireRole(u.role, ["ADMIN", "KURIKULUM", "KEPSEK"]);
+  requireRole(u.role, ["ADMIN"]);
 
   const id = str(fd, "id");
   const hari = str(fd, "hari");
@@ -738,7 +738,7 @@ async function updateJadwal(fd: FormData): Promise<ActionState> {
 
 async function updateMapel(fd: FormData): Promise<ActionState> {
   const u = await currentUser();
-  requireRole(u.role, ["ADMIN", "KURIKULUM"]);
+  requireRole(u.role, ["ADMIN"]);
 
   const id = str(fd, "id");
   const nama = str(fd, "nama");
@@ -817,7 +817,7 @@ async function updateKelas(fd: FormData): Promise<ActionState> {
 
 async function updatePengumuman(fd: FormData): Promise<ActionState> {
   const u = await currentUser();
-  requireRole(u.role, ["ADMIN", "GURU", "KEPSEK", "KURIKULUM"]);
+  requireRole(u.role, ["ADMIN", "GURU"]);
 
   const id = str(fd, "id");
   const judul = str(fd, "judul");
@@ -849,7 +849,7 @@ async function updatePengumuman(fd: FormData): Promise<ActionState> {
 
 async function deletePengumuman(fd: FormData): Promise<ActionState> {
   const u = await currentUser();
-  requireRole(u.role, ["ADMIN", "KEPSEK"]);
+  requireRole(u.role, ["ADMIN"]);
 
   const id = str(fd, "id");
   const p = await prisma.pengumuman.findUnique({ where: { id } });
@@ -889,7 +889,7 @@ function tanggalAtauNull(value: string): Date | null {
 
 async function createCapaian(fd: FormData): Promise<ActionState> {
   const u = await currentUser();
-  requireRole(u.role, ["ADMIN", "KURIKULUM"]);
+  requireRole(u.role, ["ADMIN"]);
 
   const mapelId = str(fd, "mapelId");
   const fase = str(fd, "fase").toUpperCase();
@@ -904,7 +904,7 @@ async function createCapaian(fd: FormData): Promise<ActionState> {
 
 async function deleteCapaian(fd: FormData): Promise<ActionState> {
   const u = await currentUser();
-  requireRole(u.role, ["ADMIN", "KURIKULUM"]);
+  requireRole(u.role, ["ADMIN"]);
 
   const gag = await safeDelete(
     () => prisma.capaian.delete({ where: { id: str(fd, "id") } }),
@@ -917,7 +917,7 @@ async function deleteCapaian(fd: FormData): Promise<ActionState> {
 
 async function createTujuan(fd: FormData): Promise<ActionState> {
   const u = await currentUser();
-  requireRole(u.role, ["ADMIN", "KURIKULUM"]);
+  requireRole(u.role, ["ADMIN"]);
 
   const capaianId = str(fd, "capaianId");
   const deskripsi = str(fd, "deskripsi");
@@ -933,7 +933,7 @@ async function createTujuan(fd: FormData): Promise<ActionState> {
 
 async function deleteTujuan(fd: FormData): Promise<ActionState> {
   const u = await currentUser();
-  requireRole(u.role, ["ADMIN", "KURIKULUM"]);
+  requireRole(u.role, ["ADMIN"]);
 
   const gag = await safeDelete(
     () => prisma.tujuan.delete({ where: { id: str(fd, "id") } }),
@@ -946,7 +946,7 @@ async function deleteTujuan(fd: FormData): Promise<ActionState> {
 
 async function createAtp(fd: FormData): Promise<ActionState> {
   const u = await currentUser();
-  requireRole(u.role, ["ADMIN", "KURIKULUM"]);
+  requireRole(u.role, ["ADMIN"]);
 
   const tujuanId = str(fd, "tujuanId");
   const judul = str(fd, "judul");
@@ -968,7 +968,7 @@ async function createAtp(fd: FormData): Promise<ActionState> {
 
 async function deleteAtp(fd: FormData): Promise<ActionState> {
   const u = await currentUser();
-  requireRole(u.role, ["ADMIN", "KURIKULUM"]);
+  requireRole(u.role, ["ADMIN"]);
 
   const gag = await safeDelete(
     () => prisma.atp.delete({ where: { id: str(fd, "id") } }),
@@ -981,7 +981,7 @@ async function deleteAtp(fd: FormData): Promise<ActionState> {
 
 async function createModulAjar(fd: FormData): Promise<ActionState> {
   const u = await currentUser();
-  requireRole(u.role, ["ADMIN", "KURIKULUM"]);
+  requireRole(u.role, ["ADMIN"]);
 
   const judul = str(fd, "judul");
   const mapelId = str(fd, "mapelId");
@@ -1008,7 +1008,7 @@ async function createModulAjar(fd: FormData): Promise<ActionState> {
 
 async function updateModulAjar(fd: FormData): Promise<ActionState> {
   const u = await currentUser();
-  requireRole(u.role, ["ADMIN", "KURIKULUM"]);
+  requireRole(u.role, ["ADMIN"]);
 
   const id = str(fd, "id");
   const judul = str(fd, "judul");
@@ -1037,7 +1037,7 @@ async function updateModulAjar(fd: FormData): Promise<ActionState> {
 
 async function deleteModulAjar(fd: FormData): Promise<ActionState> {
   const u = await currentUser();
-  requireRole(u.role, ["ADMIN", "KURIKULUM"]);
+  requireRole(u.role, ["ADMIN"]);
 
   const gag = await safeDelete(
     () => prisma.modulAjar.delete({ where: { id: str(fd, "id") } }),
@@ -1050,7 +1050,7 @@ async function deleteModulAjar(fd: FormData): Promise<ActionState> {
 
 async function createKalender(fd: FormData): Promise<ActionState> {
   const u = await currentUser();
-  requireRole(u.role, ["ADMIN", "KURIKULUM"]);
+  requireRole(u.role, ["ADMIN"]);
 
   const judul = str(fd, "judul");
   const jenis = str(fd, "jenis").toUpperCase();
@@ -1070,7 +1070,7 @@ async function createKalender(fd: FormData): Promise<ActionState> {
 
 async function deleteKalender(fd: FormData): Promise<ActionState> {
   const u = await currentUser();
-  requireRole(u.role, ["ADMIN", "KURIKULUM"]);
+  requireRole(u.role, ["ADMIN"]);
 
   const gag = await safeDelete(
     () => prisma.kalenderAkademik.delete({ where: { id: str(fd, "id") } }),
@@ -1094,7 +1094,7 @@ function revalidateTahunAjaran() {
 
 async function createTahunAjaran(fd: FormData): Promise<ActionState> {
   const u = await currentUser();
-  requireRole(u.role, ["ADMIN", "KEPSEK"]);
+  requireRole(u.role, ["ADMIN"]);
 
   const nama = str(fd, "nama");
   const semester = Number(str(fd, "semester") || "1");
@@ -1111,7 +1111,7 @@ async function createTahunAjaran(fd: FormData): Promise<ActionState> {
 
 async function updateTahunAjaran(fd: FormData): Promise<ActionState> {
   const u = await currentUser();
-  requireRole(u.role, ["ADMIN", "KEPSEK"]);
+  requireRole(u.role, ["ADMIN"]);
 
   const id = str(fd, "id");
   const nama = str(fd, "nama");
@@ -1135,7 +1135,7 @@ async function updateTahunAjaran(fd: FormData): Promise<ActionState> {
 
 async function deleteTahunAjaran(fd: FormData): Promise<ActionState> {
   const u = await currentUser();
-  requireRole(u.role, ["ADMIN", "KEPSEK"]);
+  requireRole(u.role, ["ADMIN"]);
 
   const id = str(fd, "id");
   const ta = await prisma.tahunAjaran.findUnique({ where: { id } });
@@ -1153,7 +1153,7 @@ async function deleteTahunAjaran(fd: FormData): Promise<ActionState> {
 
 async function setTahunAjaranAktif(fd: FormData): Promise<ActionState> {
   const u = await currentUser();
-  requireRole(u.role, ["ADMIN", "KEPSEK"]);
+  requireRole(u.role, ["ADMIN"]);
 
   const id = str(fd, "id");
   if (!id) return err("Tahun ajaran tidak valid.");
@@ -1171,7 +1171,7 @@ async function setTahunAjaranAktif(fd: FormData): Promise<ActionState> {
 
 async function setSemesterAktif(fd: FormData): Promise<ActionState> {
   const u = await currentUser();
-  requireRole(u.role, ["ADMIN", "KEPSEK"]);
+  requireRole(u.role, ["ADMIN"]);
 
   const id = str(fd, "id");
   const semester = Number(str(fd, "semester") || "1");
@@ -1184,6 +1184,291 @@ async function setSemesterAktif(fd: FormData): Promise<ActionState> {
   await prisma.tahunAjaran.update({ where: { id }, data: { semester } });
   revalidateTahunAjaran();
   return ok(`Semester ${semester} untuk "${ta.nama}" disetel aktif.`);
+}
+
+// ============================================================
+// Materi Pembelajaran (Guru buat/hapus, Siswa lihat)
+// ============================================================
+
+async function createMateri(fd: FormData): Promise<ActionState> {
+  const u = await currentUser();
+  requireRole(u.role, ["ADMIN", "GURU"]);
+
+  const judul = str(fd, "judul");
+  const deskripsi = str(fd, "deskripsi") || null;
+  const mapelId = str(fd, "mapelId");
+  const kelasId = str(fd, "kelasId");
+  const tipeLampiran = str(fd, "tipeLampiran") === "dokumen" ? "dokumen" : "link";
+  const lampiranUrl = str(fd, "lampiranUrl");
+
+  if (!judul) return err("Judul materi wajib diisi.");
+  if (!mapelId || !kelasId) return err("Mata pelajaran dan kelas wajib dipilih.");
+  if (!lampiranUrl) return err("Tautan atau nama dokumen lampiran wajib diisi.");
+
+  await prisma.materi.create({
+    data: { judul, deskripsi, tipeLampiran, lampiranUrl, mapelId, kelasId, guruId: u.id },
+  });
+
+  revalidatePath("/materi");
+  return ok(`Materi "${judul}" ditambahkan.`);
+}
+
+async function deleteMateri(fd: FormData): Promise<ActionState> {
+  const u = await currentUser();
+  requireRole(u.role, ["ADMIN", "GURU"]);
+
+  const id = str(fd, "id");
+  const m = await prisma.materi.findUnique({ where: { id } });
+  if (!m) return err("Materi tidak ditemukan.");
+  if (u.role === "GURU" && m.guruId !== u.id) {
+    return err("Anda hanya bisa menghapus materi yang Anda buat.");
+  }
+
+  await prisma.materi.delete({ where: { id } });
+  revalidatePath("/materi");
+  return ok("Materi dihapus.");
+}
+
+// ============================================================
+// Asesmen / Kuis & Ujian (Guru buat/nilai, Siswa kerjakan)
+// ============================================================
+
+type SoalInput = {
+  tipe: "pg" | "esai";
+  pertanyaan: string;
+  pilihan?: string[];
+  jawabanBenar?: number | null;
+  poin: number;
+};
+
+async function createAsesmen(fd: FormData): Promise<ActionState> {
+  const u = await currentUser();
+  requireRole(u.role, ["ADMIN", "GURU"]);
+
+  const judul = str(fd, "judul");
+  const deskripsi = str(fd, "deskripsi") || null;
+  const jenis = str(fd, "jenis") === "UJIAN" ? "UJIAN" : "KUIS";
+  const durasiMenit = Number(str(fd, "durasiMenit") || "30");
+  const mapelId = str(fd, "mapelId");
+  const kelasId = str(fd, "kelasId");
+  const soalRaw = str(fd, "soalJson");
+
+  if (!judul) return err("Judul asesmen wajib diisi.");
+  if (!mapelId || !kelasId) return err("Mata pelajaran dan kelas wajib dipilih.");
+  if (!Number.isFinite(durasiMenit) || durasiMenit < 1 || durasiMenit > 300) {
+    return err("Durasi harus antara 1 sampai 300 menit.");
+  }
+
+  let parsed: SoalInput[] = [];
+  try {
+    const raw = JSON.parse(soalRaw);
+    if (!Array.isArray(raw)) return err("Format soal tidak valid.");
+    parsed = raw;
+  } catch {
+    return err("Format soal tidak valid.");
+  }
+
+  if (parsed.length === 0) return err("Minimal harus ada 1 soal.");
+
+  for (let i = 0; i < parsed.length; i++) {
+    const s = parsed[i];
+    if (!s.pertanyaan || !s.pertanyaan.trim()) {
+      return err(`Pertanyaan soal nomor ${i + 1} wajib diisi.`);
+    }
+    if (s.tipe === "pg") {
+      const opts = (s.pilihan ?? []).map((p) => p.trim()).filter(Boolean);
+      if (opts.length < 2) return err(`Soal PG nomor ${i + 1} minimal punya 2 pilihan.`);
+      if (s.jawabanBenar == null || s.jawabanBenar < 0 || s.jawabanBenar >= opts.length) {
+        return err(`Kunci jawaban soal nomor ${i + 1} belum dipilih.`);
+      }
+    }
+    if (!Number.isFinite(s.poin) || s.poin <= 0) {
+      return err(`Poin soal nomor ${i + 1} harus lebih dari 0.`);
+    }
+  }
+
+  await prisma.asesmen.create({
+    data: {
+      judul,
+      deskripsi,
+      jenis,
+      durasiMenit,
+      mapelId,
+      kelasId,
+      guruId: u.id,
+      soal: {
+        create: parsed.map((s, idx) => ({
+          urutan: idx + 1,
+          tipe: s.tipe === "esai" ? "esai" : "pg",
+          pertanyaan: s.pertanyaan.trim(),
+          pilihan: s.tipe === "pg" ? JSON.stringify((s.pilihan ?? []).map((p) => p.trim()).filter(Boolean)) : "[]",
+          jawabanBenar: s.tipe === "pg" ? Number(s.jawabanBenar) : null,
+          poin: Number(s.poin),
+        })),
+      },
+    },
+  });
+
+  revalidatePath("/asesmen");
+  return ok(`${jenis === "UJIAN" ? "Ujian" : "Kuis"} "${judul}" dibuat.`);
+}
+
+async function deleteAsesmen(fd: FormData): Promise<ActionState> {
+  const u = await currentUser();
+  requireRole(u.role, ["ADMIN", "GURU"]);
+
+  const id = str(fd, "id");
+  const a = await prisma.asesmen.findUnique({ where: { id } });
+  if (!a) return err("Asesmen tidak ditemukan.");
+  if (u.role === "GURU" && a.guruId !== u.id) {
+    return err("Anda hanya bisa menghapus asesmen yang Anda buat.");
+  }
+
+  await prisma.asesmen.delete({ where: { id } });
+  revalidatePath("/asesmen");
+  return ok("Asesmen dihapus.");
+}
+
+type JawabanItem = {
+  soalId: string;
+  tipe: "pg" | "esai";
+  jawabanPg: number | null;
+  jawabanEsai: string;
+  poinDiperoleh: number;
+};
+
+async function submitJawabanAsesmen(fd: FormData): Promise<ActionState> {
+  const u = await currentUser();
+  requireRole(u.role, ["SISWA"]);
+
+  const asesmenId = str(fd, "asesmenId");
+  const jawabanRaw = str(fd, "jawabanJson");
+  if (!asesmenId) return err("Asesmen tidak valid.");
+
+  const asesmen = await prisma.asesmen.findUnique({
+    where: { id: asesmenId },
+    include: {
+      soal: { orderBy: { urutan: "asc" } },
+      kelas: { select: { siswa: { where: { id: u.id }, select: { id: true } } } },
+    },
+  });
+  if (!asesmen) return err("Asesmen tidak ditemukan.");
+  if (asesmen.kelas.siswa.length === 0) {
+    return err("Anda bukan anggota kelas untuk asesmen ini.");
+  }
+
+  const sudah = await prisma.jawabanAsesmen.findUnique({
+    where: { asesmenId_siswaId: { asesmenId, siswaId: u.id } },
+  });
+  if (sudah) return err("Anda sudah mengerjakan asesmen ini.");
+
+  let inputMap: Record<string, { jawabanPg?: number | null; jawabanEsai?: string }> = {};
+  try {
+    inputMap = JSON.parse(jawabanRaw) || {};
+  } catch {
+    return err("Format jawaban tidak valid.");
+  }
+
+  let totalPg = 0;
+  let adaEsai = false;
+  const items: JawabanItem[] = asesmen.soal.map((s) => {
+    const ans = inputMap[s.id] ?? {};
+    if (s.tipe === "pg") {
+      const pilih = typeof ans.jawabanPg === "number" ? ans.jawabanPg : null;
+      const benar = pilih !== null && pilih === s.jawabanBenar;
+      const poin = benar ? s.poin : 0;
+      totalPg += poin;
+      return {
+        soalId: s.id,
+        tipe: "pg",
+        jawabanPg: pilih,
+        jawabanEsai: "",
+        poinDiperoleh: poin,
+      };
+    }
+    adaEsai = true;
+    return {
+      soalId: s.id,
+      tipe: "esai",
+      jawabanPg: null,
+      jawabanEsai: String(ans.jawabanEsai ?? "").trim(),
+      poinDiperoleh: 0,
+    };
+  });
+
+  await prisma.jawabanAsesmen.create({
+    data: {
+      asesmenId,
+      siswaId: u.id,
+      jawaban: JSON.stringify(items),
+      nilaiTotal: totalPg,
+      status: adaEsai ? "menunggu_penilaian" : "selesai",
+    },
+  });
+
+  revalidatePath("/asesmen");
+  revalidatePath(`/asesmen/${asesmenId}`);
+  return ok(
+    adaEsai
+      ? "Jawaban terkirim. Menunggu penilaian esai dari guru."
+      : `Asesmen selesai! Nilai Anda: ${totalPg}.`
+  );
+}
+
+async function nilaiEsaiAsesmen(fd: FormData): Promise<ActionState> {
+  const u = await currentUser();
+  requireRole(u.role, ["ADMIN", "GURU"]);
+
+  const jawabanId = str(fd, "jawabanId");
+  const skorRaw = str(fd, "skorJson");
+  if (!jawabanId) return err("Data jawaban tidak valid.");
+
+  const row = await prisma.jawabanAsesmen.findUnique({
+    where: { id: jawabanId },
+    include: { asesmen: true },
+  });
+  if (!row) return err("Jawaban tidak ditemukan.");
+  if (u.role === "GURU" && row.asesmen.guruId !== u.id) {
+    return err("Anda hanya bisa menilai asesmen yang Anda buat.");
+  }
+
+  let skorMap: Record<string, number> = {};
+  try {
+    skorMap = JSON.parse(skorRaw) || {};
+  } catch {
+    return err("Format skor tidak valid.");
+  }
+
+  let items: JawabanItem[] = [];
+  try {
+    items = JSON.parse(row.jawaban);
+  } catch {
+    return err("Data jawaban rusak.");
+  }
+
+  let total = 0;
+  const updated = items.map((it) => {
+    if (it.tipe === "esai" && typeof skorMap[it.soalId] === "number") {
+      const poin = Math.max(0, skorMap[it.soalId]);
+      total += poin;
+      return { ...it, poinDiperoleh: poin };
+    }
+    total += it.poinDiperoleh;
+    return it;
+  });
+
+  await prisma.jawabanAsesmen.update({
+    where: { id: jawabanId },
+    data: {
+      jawaban: JSON.stringify(updated),
+      nilaiTotal: total,
+      status: "selesai",
+    },
+  });
+
+  revalidatePath(`/asesmen/${row.asesmenId}`);
+  revalidatePath("/asesmen");
+  return ok(`Nilai diperbarui. Total: ${total}.`);
 }
 
 export {
@@ -1227,4 +1512,10 @@ export {
   deleteTahunAjaran,
   setTahunAjaranAktif,
   setSemesterAktif,
+  createMateri,
+  deleteMateri,
+  createAsesmen,
+  deleteAsesmen,
+  submitJawabanAsesmen,
+  nilaiEsaiAsesmen,
 };

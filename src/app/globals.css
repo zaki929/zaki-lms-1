@@ -6,8 +6,14 @@
  * diasumsikan terang, jadi biarkan browser menghormati pilihan user.
  */
 :root {
-  --background: #f8fafc;
-  --foreground: #0f172a;
+  --background: #f5f7fa;
+  --foreground: #172b4d;
+  --navy: #172b4d;
+  --navy-secondary: #243b5a;
+  --accent-blue: #2563eb;
+  --sky-blue: #60a5fa;
+  --surface: #ffffff;
+  --border: #e2e8f0;
 }
 
 @theme inline {
@@ -35,9 +41,9 @@ body {
 
 /* Fokus keyboard yang konsisten di seluruh aplikasi. */
 :focus-visible {
-  outline: 2px solid #4f46e5;
+  outline: 2px solid #2563eb;
   outline-offset: 2px;
-  border-radius: 0.25rem;
+  border-radius: 0.375rem;
 }
 
 /* Hormati pengguna yang butuh animasi lebih sedikit. */

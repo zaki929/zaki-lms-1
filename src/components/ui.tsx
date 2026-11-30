@@ -12,10 +12,10 @@ export function Card({
   className?: string;
 }) {
   return (
-    <section className={`rounded-xl border border-slate-200 bg-white ${className}`}>
+    <section className={`rounded-xl border border-[#E2E8F0] bg-white shadow-[0_1px_2px_rgba(23,43,77,0.04)] ${className}`}>
       {title && (
-        <header className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-4 py-3 sm:px-5">
-          <h2 className="text-sm font-semibold text-slate-800">{title}</h2>
+        <header className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E2E8F0]/80 px-4 py-3 sm:px-5">
+          <h2 className="text-sm font-semibold text-[#172B4D]">{title}</h2>
           {action}
         </header>
       )}
@@ -28,7 +28,7 @@ export function StatCard({
   label,
   value,
   hint,
-  accent = "bg-blue-500",
+  accent = "bg-[#2563EB]",
 }: {
   label: string;
   value: string | number;
@@ -36,11 +36,11 @@ export function StatCard({
   accent?: string;
 }) {
   return (
-    <div className="flex items-center gap-4 rounded-xl border border-slate-200 bg-white p-4 sm:p-5">
+    <div className="flex items-center gap-4 rounded-xl border border-[#E2E8F0] bg-white p-4 shadow-[0_1px_2px_rgba(23,43,77,0.04)] sm:p-5">
       <div className={`h-10 w-1 shrink-0 rounded-full ${accent}`} aria-hidden="true" />
       <div className="min-w-0">
         <p className="truncate text-xs font-medium text-slate-500">{label}</p>
-        <p className="mt-0.5 text-2xl font-semibold tracking-tight text-slate-900">{value}</p>
+        <p className="mt-0.5 text-2xl font-semibold tracking-tight text-[#172B4D]">{value}</p>
         {hint && <p className="truncate text-xs text-slate-400">{hint}</p>}
       </div>
     </div>
@@ -56,11 +56,11 @@ export function Badge({
 }) {
   const tones: Record<string, string> = {
     slate: "bg-slate-100 text-slate-700",
-    green: "bg-emerald-100 text-emerald-700",
-    amber: "bg-amber-100 text-amber-700",
-    red: "bg-red-100 text-red-700",
-    blue: "bg-sky-100 text-sky-700",
-    violet: "bg-slate-100 text-slate-700",
+    green: "bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-200/70",
+    amber: "bg-amber-50 text-amber-700 ring-1 ring-inset ring-amber-200/70",
+    red: "bg-red-50 text-red-700 ring-1 ring-inset ring-red-200/70",
+    blue: "bg-[#2563EB]/10 text-[#2563EB] ring-1 ring-inset ring-[#2563EB]/20",
+    violet: "bg-[#172B4D]/10 text-[#172B4D] ring-1 ring-inset ring-[#172B4D]/15",
   };
   return (
     <span
@@ -86,7 +86,7 @@ export function SectionTitle({ children }: { children: React.ReactNode }) {
 
 export function BackLink({ href, children }: { href: string; children: React.ReactNode }) {
   return (
-    <Link href={href} className="text-sm text-blue-600 hover:underline">
+    <Link href={href} className="text-sm font-medium text-[#2563EB] transition hover:text-[#172B4D] hover:underline">
       &larr; {children}
     </Link>
   );
@@ -102,9 +102,9 @@ export function PageHeader({
   action?: React.ReactNode;
 }) {
   return (
-    <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+    <div className="mb-6 flex flex-wrap items-end justify-between gap-3 border-b border-[#E2E8F0] pb-4">
       <div className="min-w-0">
-        <h1 className="text-2xl font-semibold tracking-tight text-slate-900">{title}</h1>
+        <h1 className="text-2xl font-semibold tracking-tight text-[#172B4D]">{title}</h1>
         {desc && <p className="mt-1 text-sm text-slate-500">{desc}</p>}
       </div>
       {action}

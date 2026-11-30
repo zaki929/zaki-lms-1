@@ -8,7 +8,7 @@ import { createTahunAjaran, deleteTahunAjaran, setSemesterAktif } from "@/app/ac
 export default async function TahunAjaranPage() {
   const user = await getSession();
   if (!user) return null;
-  requireRole(user.role, ["ADMIN", "KEPSEK"]);
+  requireRole(user.role, ["ADMIN"]);
 
   const tahunAjaran = await prisma.tahunAjaran.findMany({
     orderBy: [{ aktif: "desc" }, { nama: "asc" }],

@@ -6,7 +6,7 @@ import { Card, DataTable, PageHeader, StatCard } from "@/components/ui";
 export default async function LaporanPage() {
   const user = await getSession();
   if (!user) return null;
-  requireRole(user.role, ["ADMIN", "KEPSEK", "KURIKULUM"]);
+  requireRole(user.role, ["ADMIN"]);
 
   const perKelas = await prisma.kelas.findMany({
     include: {
@@ -49,7 +49,7 @@ export default async function LaporanPage() {
       <PageHeader title="Laporan & Statistik" desc="Rekap data seluruh sekolah." />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Rata-rata Nilai" value={rataSekolah} accent="bg-blue-500" />
+        <StatCard label="Rata-rata Nilai" value={rataSekolah} accent="bg-[#172B4D]" />
         <StatCard label="Kehadiran" value={`${persenHadir}%`} accent="bg-emerald-500" />
         <StatCard label="Jumlah Siswa" value={perSiswa.length} accent="bg-amber-500" />
         <StatCard label="Jumlah Kelas" value={perKelas.length} accent="bg-slate-500" />

@@ -8,7 +8,7 @@ import { createMapel, deleteMapel } from "@/app/actions";
 export default async function MapelPage() {
   const user = await getSession();
   if (!user) return null;
-  requireRole(user.role, ["ADMIN", "GURU", "KEPSEK", "KURIKULUM"]);
+  requireRole(user.role, ["ADMIN", "GURU"]);
 
   const canManage = user.role === "ADMIN" || user.role === "KURIKULUM";
 

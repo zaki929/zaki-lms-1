@@ -8,7 +8,7 @@ import { createAtp, createCapaian, createTujuan, deleteAtp, deleteCapaian, delet
 export default async function CpTpAtpPage() {
   const user = await getSession();
   if (!user) return null;
-  requireRole(user.role, ["ADMIN", "KEPSEK", "KURIKULUM"]);
+  requireRole(user.role, ["ADMIN"]);
 
   const canManage = user.role === "ADMIN" || user.role === "KURIKULUM";
 

@@ -9,11 +9,12 @@ import { createUser, deleteUser, toggleUser } from "@/app/actions";
 export default async function PenggunaPage() {
   const user = await getSession();
   if (!user) return null;
-  requireRole(user.role, ["ADMIN", "KEPSEK"]);
+  requireRole(user.role, ["ADMIN", "KEPSEK", "KURIKULUM"]);
 
   const isAdmin = user.role === "ADMIN";
 
   const users = await prisma.user.findMany({
+    where: isAdmin ? {} : { role: "GURU" },
     include: { kelasDiikuti: { select: { nama: true } } },
     orderBy: [{ role: "asc" }, { name: "asc" }],
   });
@@ -21,8 +22,8 @@ export default async function PenggunaPage() {
   return (
     <div>
       <PageHeader
-        title="Manajemen Pengguna"
-        desc={isAdmin ? "Tambah, aktifkan, dan hapus akun pengguna." : "Daftar seluruh pengguna sekolah (read-only)."}
+        title={isAdmin ? "Manajemen Pengguna" : "Data Guru"}
+        desc={isAdmin ? "Tambah, aktifkan, dan hapus akun pengguna." : "Daftar data guru sekolah (read-only)."}
       />
 
       <div className="grid gap-6 lg:grid-cols-3">

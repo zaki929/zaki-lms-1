@@ -10,17 +10,20 @@ role lain tanpa impor ulang.
 | Modul | Rute | Siapa yang bisa |
 | --- | --- | --- |
 | Dashboard | `/dashboard` | Semua role |
-| Tugas & Pengumpulan | `/tugas` | Semua role (guru membuat, siswa mengumpulkan) |
-| Penilaian | `/nilai` | Semua role (hanya Admin & Guru yang boleh mengubah) |
-| Absensi | `/absensi` | Admin, Kepala Sekolah, Kurikulum |
-| Jadwal Mengajar | `/jadwal` | Semua role |
-| Data Kelas | `/kelas` | Semua role (hanya Admin yang boleh menambah) |
-| Mata Pelajaran | `/mapel` | Admin, Guru, Kepala Sekolah, Kurikulum |
-| Manajemen Pengguna | `/pengguna` | Admin, Kepala Sekolah |
-| Manajemen Kurikulum | `/kurikulum` | Admin, Kepala Sekolah, Kurikulum |
-| Tahun Ajaran | `/tahun-ajaran` | Admin, Kepala Sekolah |
-| Laporan | `/laporan` | Admin, Kepala Sekolah, Kurikulum |
-| Pengumuman | `/pengumuman` | Semua role |
+| Tugas & Pengumpulan | `/tugas` | Guru (buat & nilai), Siswa (kumpulkan) |
+| Materi Pembelajaran | `/materi` | Guru (buat & hapus), Siswa (lihat & akses lampiran) |
+| Asesmen (Kuis & Ujian) | `/asesmen` | Guru (buat soal PG/Esai & nilai), Siswa (kerjakan & lihat hasil) |
+| Penilaian / Generate Nilai | `/nilai` | Semua role (Admin & Guru ubah nilai; Admin, Kepsek, Kurikulum generate rekap) |
+| Absensi | `/absensi` | Admin |
+| Jadwal Mengajar | `/jadwal` | Admin, Guru, Siswa |
+| Data Kelas | `/kelas` | Admin, Guru, Siswa (hanya Admin yang boleh menambah) |
+| Mata Pelajaran | `/mapel` | Admin, Guru |
+| Manajemen Pengguna / Data Guru | `/pengguna` | Admin (kelola semua), Kepsek & Kurikulum (lihat data guru) |
+| Unduh Data | `/unduh-data` | Admin, Kepsek, Kurikulum (ekspor siswa/guru per kelas/semua) |
+| Manajemen Kurikulum | `/kurikulum` | Admin |
+| Tahun Ajaran | `/tahun-ajaran` | Admin |
+| Laporan | `/laporan` | Admin |
+| Pengumuman | `/pengumuman` | Admin, Guru, Siswa |
 | Profil Saya | `/profil` | Semua role |
 
 Siswa tetap melihat kehadiran dan rapor pribadinya di `/profil`.
@@ -35,12 +38,11 @@ Halaman juga punya `loading` (skeleton), `error` (error boundary), dan
 
 | Aksi | Siapa |
 | --- | --- |
-| Catat & rekap absensi | Admin, Kepala Sekolah, Kurikulum |
+| Catat & rekap absensi | Admin |
 | Lihat/input/hapus nilai | Admin, Guru |
+| Generate rekap nilai & lihat data guru | Admin, Kepala Sekolah, Kurikulum |
 | Guru hanya untuk **siswa kelas yang ia ampu** | Guru |
-| Buat kelas, kelola pengguna | Admin |
-| Kelola tahun ajaran & semester aktif | Admin, Kepala Sekolah |
-| Buat mapel, jadwal | Admin, Kurikulum, Kepala Sekolah |
+| Buat kelas, kelola pengguna, tahun ajaran, mapel, jadwal | Admin |
 
 Aturan di atas ditegakkan di server (`src/app/actions.ts` via `requireRole`),
 bukan hanya disembunyikan lewat menu — jadi mengirim request langsung ke URL

@@ -80,7 +80,7 @@ export async function AdminDashboard({ user }: { user: SessionUser }) {
       />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
-        <StatCard label="Total Pengguna" value={totalUser} accent="bg-blue-500" hint="semua role" />
+        <StatCard label="Total Pengguna" value={totalUser} accent="bg-[#172B4D]" hint="semua role" />
         <StatCard label="Total Siswa" value={totalSiswa} accent="bg-emerald-500" />
         <StatCard label="Total Guru" value={totalGuru} accent="bg-sky-500" />
         <StatCard label="Total Kelas" value={totalKelas} accent="bg-amber-500" />
@@ -92,7 +92,7 @@ export async function AdminDashboard({ user }: { user: SessionUser }) {
         <Card
           title="Data Kelas"
           action={
-            <Link href="/kelas" className="text-xs font-semibold text-blue-600 hover:underline">
+            <Link href="/kelas" className="text-xs font-semibold text-[#2563EB] hover:underline">
               Kelola &rarr;
             </Link>
           }
@@ -130,7 +130,7 @@ export async function AdminDashboard({ user }: { user: SessionUser }) {
         <Card
           title="Data Siswa"
           action={
-            <Link href="/pengguna" className="text-xs font-semibold text-blue-600 hover:underline">
+            <Link href="/pengguna" className="text-xs font-semibold text-[#2563EB] hover:underline">
               Kelola &rarr;
             </Link>
           }
@@ -168,7 +168,7 @@ export async function AdminDashboard({ user }: { user: SessionUser }) {
         <Card
           title="Data Guru"
           action={
-            <Link href="/pengguna" className="text-xs font-semibold text-blue-600 hover:underline">
+            <Link href="/pengguna" className="text-xs font-semibold text-[#2563EB] hover:underline">
               Kelola &rarr;
             </Link>
           }
@@ -206,7 +206,7 @@ export async function AdminDashboard({ user }: { user: SessionUser }) {
         <Card
           title="Data Mata Pelajaran"
           action={
-            <Link href="/mapel" className="text-xs font-semibold text-blue-600 hover:underline">
+            <Link href="/mapel" className="text-xs font-semibold text-[#2563EB] hover:underline">
               Kelola &rarr;
             </Link>
           }
@@ -234,7 +234,7 @@ export async function AdminDashboard({ user }: { user: SessionUser }) {
                   <td>
                     <Link
                       href="/mapel"
-                      className="text-xs font-medium text-blue-600 hover:underline whitespace-nowrap"
+                      className="text-xs font-medium text-[#2563EB] hover:underline whitespace-nowrap"
                     >
                       Pengaturan
                     </Link>
@@ -249,7 +249,7 @@ export async function AdminDashboard({ user }: { user: SessionUser }) {
         <Card
           title="Generate Laporan"
           action={
-            <Link href="/laporan" className="text-xs font-semibold text-blue-600 hover:underline">
+            <Link href="/laporan" className="text-xs font-semibold text-[#2563EB] hover:underline">
               Buka Laporan &rarr;
             </Link>
           }
@@ -259,16 +259,16 @@ export async function AdminDashboard({ user }: { user: SessionUser }) {
               <span className="text-slate-700">Rekap Nilai Sekolah</span>
               <Link
                 href="/laporan"
-                className="text-xs font-medium text-blue-600 hover:underline whitespace-nowrap"
+                className="text-xs font-medium text-[#2563EB] hover:underline whitespace-nowrap"
               >
                 Buka
               </Link>
             </li>
             <li className="flex items-center justify-between gap-3 p-2 rounded-lg border border-slate-200 bg-slate-50">
-              <span className="text-slate-700">Rekap Absensi Sekolah</span>
+              <span className="text-slate-700">Unduh Data Siswa &amp; Guru</span>
               <Link
-                href="/absensi"
-                className="text-xs font-medium text-blue-600 hover:underline whitespace-nowrap"
+                href="/unduh-data"
+                className="text-xs font-medium text-[#2563EB] hover:underline whitespace-nowrap"
               >
                 Buka
               </Link>
@@ -277,7 +277,7 @@ export async function AdminDashboard({ user }: { user: SessionUser }) {
               <span className="text-slate-700">Statistik per Kelas</span>
               <Link
                 href="/kelas"
-                className="text-xs font-medium text-blue-600 hover:underline whitespace-nowrap"
+                className="text-xs font-medium text-[#2563EB] hover:underline whitespace-nowrap"
               >
                 Buka
               </Link>
@@ -290,24 +290,24 @@ export async function AdminDashboard({ user }: { user: SessionUser }) {
           <ul className="space-y-3 text-sm">
             <li className="flex items-center justify-between gap-3 p-2 rounded-lg border border-slate-200 bg-slate-50">
               <div className="min-w-0">
-                <p className="font-medium text-slate-800">Setel Absensi Harian</p>
-                <p className="text-xs text-slate-500">Tandai kehadiran siswa per kelas.</p>
+                <p className="font-medium text-slate-800">Data Kelas</p>
+                <p className="text-xs text-slate-500">Kelola rombel, wali kelas, dan anggota siswa.</p>
               </div>
               <Link
-                href="/absensi"
-                className="text-xs font-medium text-blue-600 hover:underline whitespace-nowrap"
+                href="/kelas"
+                className="text-xs font-medium text-[#2563EB] hover:underline whitespace-nowrap"
               >
                 Buka
               </Link>
             </li>
             <li className="flex items-center justify-between gap-3 p-2 rounded-lg border border-slate-200 bg-slate-50">
               <div className="min-w-0">
-                <p className="font-medium text-slate-800">Kirim Pengumuman</p>
-                <p className="text-xs text-slate-500">Berikan informasi penting kepada sekolah.</p>
+                <p className="font-medium text-slate-800">Mata Pelajaran</p>
+                <p className="text-xs text-slate-500">Kelola daftar mata pelajaran sekolah.</p>
               </div>
               <Link
-                href="/pengumuman"
-                className="text-xs font-medium text-blue-600 hover:underline whitespace-nowrap"
+                href="/mapel"
+                className="text-xs font-medium text-[#2563EB] hover:underline whitespace-nowrap"
               >
                 Buka
               </Link>
@@ -319,7 +319,7 @@ export async function AdminDashboard({ user }: { user: SessionUser }) {
               </div>
               <Link
                 href="/pengguna"
-                className="text-xs font-medium text-blue-600 hover:underline whitespace-nowrap"
+                className="text-xs font-medium text-[#2563EB] hover:underline whitespace-nowrap"
               >
                 Buka
               </Link>

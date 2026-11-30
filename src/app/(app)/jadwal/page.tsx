@@ -10,7 +10,7 @@ const HARI = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
 export default async function JadwalPage() {
   const user = await getSession();
   if (!user) return null;
-  requireRole(user.role, ["ADMIN", "GURU", "SISWA", "KEPSEK", "KURIKULUM"]);
+  requireRole(user.role, ["ADMIN", "GURU", "SISWA"]);
 
   const isSiswa = user.role === "SISWA";
   const isGuru = user.role === "GURU";
@@ -55,7 +55,7 @@ export default async function JadwalPage() {
                 <Card
                   key={h}
                   title={h}
-                  className={ini ? "border-blue-300 ring-1 ring-blue-100" : ""}
+                  className={ini ? "border-[#2563EB]/40 ring-1 ring-[#60A5FA]/25" : ""}
                   action={ini ? <Badge tone="blue">Hari ini</Badge> : undefined}
                 >
                   <ul className="space-y-2">

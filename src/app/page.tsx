@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { prisma, ROLE_LABEL, ROLES } from "@/lib/prisma";
 import { BRAND } from "@/lib/brand";
@@ -158,7 +159,7 @@ export default async function LandingPage() {
 
           <Link
             href="/login"
-            className="rounded-full bg-blue-800 px-5 py-2 text-sm font-semibold text-white transition hover:bg-blue-900"
+            className="rounded-lg bg-[#172B4D] px-5 py-2 text-sm font-semibold text-white transition hover:bg-[#243B5A]"
           >
             Masuk
           </Link>
@@ -166,14 +167,16 @@ export default async function LandingPage() {
       </header>
 
       {/* ================= HERO ================= */}
-      <section className="relative isolate overflow-hidden bg-gradient-to-br from-blue-950 via-blue-900 to-slate-900 text-white">
-        {/* aksen dekoratif tanpa foto */}
-        <div
-          className="pointer-events-none absolute -right-24 -top-24 h-96 w-96 rounded-full bg-blue-700/30 blur-3xl"
-          aria-hidden="true"
+      <section className="relative isolate overflow-hidden bg-[#172B4D] text-white">
+        <Image
+          src={BRAND.hero}
+          alt={`Gedung ${BRAND.schoolName}`}
+          fill
+          priority
+          className="object-cover object-center"
         />
         <div
-          className="pointer-events-none absolute -bottom-32 -left-24 h-96 w-96 rounded-full bg-blue-600/20 blur-3xl"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#172B4D]/90 via-[#172B4D]/80 to-[#243B5A]/65"
           aria-hidden="true"
         />
 
@@ -359,9 +362,9 @@ export default async function LandingPage() {
 
       {/* ================= TENTANG ================= */}
       <section id="tentang" className="scroll-mt-20 border-t border-slate-200 bg-slate-50 py-20 sm:py-24">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6">
-          <div className="max-w-2xl">
-            <span className="inline-block rounded-full border border-blue-200 bg-blue-50 px-4 py-1 text-xs font-semibold uppercase tracking-widest text-blue-800">
+        <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-2">
+          <div>
+            <span className="inline-block rounded-full border border-slate-300 bg-white px-4 py-1 text-xs font-semibold uppercase tracking-widest text-slate-700">
               Tentang
             </span>
             <h2 className="mt-4 text-3xl font-semibold tracking-tight sm:text-4xl">
@@ -370,44 +373,53 @@ export default async function LandingPage() {
             <p className="mt-5 max-w-xl text-sm leading-relaxed text-slate-600 sm:text-base">
               {BRAND.description}
             </p>
+
+            <dl className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-3">
+              {[
+                { label: "Tugas dibuat", value: s.tugas },
+                { label: "Pengumpulan", value: s.pengumpulan },
+                { label: "Kelas aktif", value: s.kelas },
+              ].map((c) => (
+                <div key={c.label} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                  <dt className="text-[11px] font-medium uppercase tracking-wide text-slate-500">
+                    {c.label}
+                  </dt>
+                  <dd className="mt-1 text-3xl font-bold text-[#2563EB]">{c.value}</dd>
+                </div>
+              ))}
+            </dl>
+
+            <Link
+              href="/login"
+              className="mt-8 inline-block rounded-full bg-[#172B4D] px-7 py-3 text-sm font-semibold text-white transition hover:bg-[#243B5A]"
+            >
+              Masuk ke Aplikasi
+            </Link>
           </div>
 
-          <dl className="mt-10 grid max-w-2xl grid-cols-1 gap-4 sm:grid-cols-3">
-            {[
-              { label: "Tugas dibuat", value: s.tugas },
-              { label: "Pengumpulan", value: s.pengumpulan },
-              { label: "Kelas aktif", value: s.kelas },
-            ].map((c) => (
-              <div key={c.label} className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-                <dt className="text-[11px] font-medium uppercase tracking-wide text-slate-500">
-                  {c.label}
-                </dt>
-                <dd className="mt-1 text-3xl font-bold text-blue-800">{c.value}</dd>
-              </div>
-            ))}
-          </dl>
-
-          <Link
-            href="/login"
-            className="mt-8 inline-block rounded-full bg-blue-800 px-7 py-3 text-sm font-semibold text-white transition hover:bg-blue-900"
-          >
-            Masuk ke Aplikasi
-          </Link>
+          <div className="relative aspect-[4/3] overflow-hidden rounded-xl border border-[#E2E8F0] shadow-sm">
+            <Image
+              src={BRAND.hero}
+              alt={`Gedung ${BRAND.schoolName}`}
+              fill
+              className="object-cover object-center"
+            />
+          </div>
         </div>
       </section>
 
       {/* ================= CTA ================= */}
-      <section className="bg-blue-800 py-20 text-center text-white sm:py-24">
+      <section className="bg-[#172B4D] py-20 text-center text-white sm:py-24">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
           <h2 className="mx-auto max-w-2xl text-3xl font-semibold tracking-tight sm:text-4xl">
             Siap membuat belajar lebih {BRAND.short.split(" ").pop()}?
           </h2>
-          <p className="mx-auto mt-4 max-w-xl text-sm text-blue-100 sm:text-base">
+          <p className="mx-auto mt-4 max-w-xl text-sm text-slate-300 sm:text-base">
             Masuk dengan akun sekolah Anda dan mulai kelola pembelajaran hari ini.
           </p>
           <Link
             href="/login"
-            className="mt-8 inline-block rounded-full bg-white px-8 py-3.5 text-sm font-semibold text-blue-900 shadow-lg transition hover:bg-blue-50"
+            className="mt-8 inline-block rounded-lg bg-[#2563EB] px-8 py-3.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#1D4ED8]"
           >
             Masuk ke {BRAND.short}
           </Link>

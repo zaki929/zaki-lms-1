@@ -15,7 +15,7 @@ export function SubmitButton({ label = "Simpan" }: { label?: string }) {
       type="submit"
       disabled={pending}
       aria-busy={pending}
-      className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
+      className="inline-flex items-center gap-2 rounded-lg bg-[#172B4D] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#243B5A] disabled:cursor-not-allowed disabled:opacity-60"
     >
       {pending && <Spinner />}
       {pending ? "Memproses..." : label}
@@ -59,7 +59,7 @@ export function DeleteButton({
 }
 
 const inputCls =
-  "mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:bg-slate-50 disabled:text-slate-400";
+  "mt-1 w-full rounded-lg border border-[#E2E8F0] bg-white px-3 py-2 text-sm text-slate-800 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-[#2563EB] focus:ring-2 focus:ring-[#60A5FA]/25 disabled:bg-slate-50 disabled:text-slate-400";
 
 /** id unik per field supaya <label htmlFor> selalu menunjuk ke input yang benar. */
 let uid = 0;
@@ -228,7 +228,7 @@ export function MultiSelect({
   );
 }
 
-const wrap = "flex flex-col gap-3.5 rounded-xl border border-slate-200 bg-slate-50/70 p-4";
+const wrap = "flex flex-col gap-3.5 rounded-xl border border-[#E2E8F0] bg-white p-5 shadow-[0_1px_2px_rgba(23,43,77,0.04)]";
 
 /**
  * Menjalankan server action dan memantulkan hasilnya ke toast global.
@@ -525,7 +525,7 @@ export function EditPengumumanForm({
           />
           <div className="flex justify-end gap-2 pt-2">
             <button type="button" onClick={() => setBuka(false)} className="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-100">Batal</button>
-            <button type="submit" className="rounded-md bg-blue-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-blue-700">Simpan</button>
+            <button type="submit" className="rounded-md bg-[#172B4D] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#243B5A]">Simpan</button>
           </div>
           {state?.error && <p className="text-xs text-red-600">{state.error}</p>}
         </form>
@@ -573,7 +573,7 @@ export function EditJadwalForm({
           <Field label="Mata Pelajaran" name="mapelId" required defaultValue={jadwal.mapelId} options={allMapel.map((m) => ({ value: m.id, label: m.nama }))} />
           <div className="flex justify-end gap-2 pt-2">
             <button type="button" onClick={() => setBuka(false)} className="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-100">Batal</button>
-            <button type="submit" className="rounded-md bg-blue-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-blue-700">Simpan</button>
+            <button type="submit" className="rounded-md bg-[#172B4D] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#243B5A]">Simpan</button>
           </div>
           {state?.error && <p className="text-xs text-red-600">{state.error}</p>}
         </form>
@@ -616,7 +616,7 @@ export function EditMapelForm({
           <MultiSelect label="Kelas" name="kelasId" options={allKelas.map((k) => ({ value: k.id, label: k.nama }))} defaultValue={mapel.kelas.map((k) => k.id)} />
           <div className="flex justify-end gap-2 pt-2">
             <button type="button" onClick={() => setBuka(false)} className="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-100">Batal</button>
-            <button type="submit" className="rounded-md bg-blue-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-blue-700">Simpan</button>
+            <button type="submit" className="rounded-md bg-[#172B4D] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#243B5A]">Simpan</button>
           </div>
           {state?.error && <p className="text-xs text-red-600">{state.error}</p>}
         </form>
@@ -663,7 +663,7 @@ export function EditKelasForm({
           <MultiSelect label="Anggota Siswa" name="siswaId" options={allSiswa.map((s) => ({ value: s.id, label: `${s.name} (${s.nis ?? "-"})` }))} defaultValue={kelas.siswa.map((s) => s.id)} />
           <div className="flex justify-end gap-2 pt-2">
             <button type="button" onClick={() => setBuka(false)} className="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-100">Batal</button>
-            <button type="submit" className="rounded-md bg-blue-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-blue-700">Simpan</button>
+            <button type="submit" className="rounded-md bg-[#172B4D] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#243B5A]">Simpan</button>
           </div>
           {state?.error && <p className="text-xs text-red-600">{state.error}</p>}
         </form>
@@ -725,7 +725,7 @@ export function EditTahunAjaranForm({
             </button>
             <button
               type="submit"
-              className="rounded-md bg-blue-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-blue-700"
+              className="rounded-md bg-[#172B4D] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#243B5A]"
             >
               Simpan
             </button>

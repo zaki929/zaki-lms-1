@@ -48,15 +48,15 @@ foreach ($c in $candidates) {
 # Halaman yang boleh dibuka tiap role. Role yang tidak diberi akses ke suatu
 # halaman akan mendapat 404 dari requireRole() — itu sesuai desain, bukan bug.
 $semua = @(
-  "/dashboard","/tugas","/nilai","/absensi","/jadwal",
-  "/kelas","/mapel","/pengguna","/kurikulum","/tahun-ajaran","/laporan","/pengumuman","/profil"
+  "/dashboard","/tugas","/materi","/asesmen","/nilai","/jadwal",
+  "/kelas","/mapel","/pengguna","/unduh-data","/laporan","/pengumuman","/profil"
 )
 $bisa = @{
-  "ADMIN"     = $semua
-  "KEPSEK"    = $semua
-  "KURIKULUM" = @("/dashboard","/tugas","/nilai","/absensi","/jadwal","/kelas","/mapel","/kurikulum","/laporan","/pengumuman","/profil")
-  "GURU"      = @("/dashboard","/tugas","/nilai","/jadwal","/kelas","/mapel","/pengumuman","/profil")
-  "SISWA"     = @("/dashboard","/tugas","/nilai","/jadwal","/kelas","/pengumuman","/profil")
+  "ADMIN"     = @("/dashboard","/kelas","/mapel","/pengguna","/unduh-data","/laporan","/profil")
+  "KEPSEK"    = @("/dashboard","/nilai","/pengguna","/unduh-data","/profil")
+  "KURIKULUM" = @("/dashboard","/nilai","/pengguna","/unduh-data","/profil")
+  "GURU"      = @("/dashboard","/tugas","/materi","/asesmen","/nilai","/jadwal","/kelas","/mapel","/pengumuman","/profil")
+  "SISWA"     = @("/dashboard","/tugas","/materi","/asesmen","/nilai","/jadwal","/kelas","/pengumuman","/profil")
 }
 
 # Pola halaman error yang harus caught kalau render gagal.

@@ -8,7 +8,7 @@ import { createKelas, deleteKelas } from "@/app/actions";
 export default async function KelasPage() {
   const user = await getSession();
   if (!user) return null;
-  requireRole(user.role, ["ADMIN", "GURU", "SISWA", "KEPSEK", "KURIKULUM"]);
+  requireRole(user.role, ["ADMIN", "GURU", "SISWA"]);
 
   const isSiswa = user.role === "SISWA";
   const isAdmin = user.role === "ADMIN";

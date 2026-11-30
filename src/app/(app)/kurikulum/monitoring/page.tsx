@@ -6,7 +6,7 @@ import { Badge, Card, DataTable, EmptyState, PageHeader, StatCard } from "@/comp
 export default async function MonitoringPerangkatPage() {
   const user = await getSession();
   if (!user) return null;
-  requireRole(user.role, ["ADMIN", "KEPSEK", "KURIKULUM"]);
+  requireRole(user.role, ["ADMIN"]);
 
   const [guru, mapel, totalMapel] = await Promise.all([
     prisma.user.findMany({

@@ -4,7 +4,6 @@ import { prisma } from "@/lib/prisma";
 import { PRED_TONE, predikat } from "@/lib/grading";
 import { Badge, Card, EmptyState, PageHeader, StatCard } from "@/components/ui";
 import { requireRole } from "@/lib/guard";
-import { redirect } from "next/navigation";
 import { AdminDashboard } from "./admin-dashboard";
 import { KepsekDashboard } from "./kepsek-dashboard";
 
@@ -18,8 +17,7 @@ export default async function DashboardPage() {
   requireRole(user.role, ["ADMIN", "GURU", "SISWA", "KEPSEK", "KURIKULUM"]);
 
   if (user.role === "ADMIN") return <AdminDashboard user={user} />;
-  if (user.role === "KEPSEK") return <KepsekDashboard user={user} />;
-  if (user.role === "KURIKULUM") redirect("/kurikulum");
+  if (user.role === "KEPSEK" || user.role === "KURIKULUM") return <KepsekDashboard user={user} />;
 
 
   const isGuru = user.role === "GURU";
@@ -95,14 +93,14 @@ export default async function DashboardPage() {
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {isSiswa ? (
           <>
-            <StatCard label="Tugas Assigned" value={tugas.length} accent="bg-blue-500" />
+            <StatCard label="Tugas Assigned" value={tugas.length} accent="bg-[#172B4D]" />
             <StatCard label="Sudah Dikumpulkan" value={tugas.filter(sudahDikumpulkan).length} accent="bg-emerald-500" />
             <StatCard label="Rata-rata Nilai" value={rata} accent="bg-amber-500" />
             <StatCard label="Hadir (10 hari)" value={absensi.filter((a) => a.status === "HADIR").length} accent="bg-sky-500" />
           </>
         ) : (
           <>
-            <StatCard label="Total Pengguna" value={totalUser} accent="bg-blue-500" hint="semua role" />
+            <StatCard label="Total Pengguna" value={totalUser} accent="bg-[#172B4D]" hint="semua role" />
             <StatCard label="Total Siswa" value={totalSiswa} accent="bg-emerald-500" />
             <StatCard label="Kelas" value={totalKelas} accent="bg-amber-500" />
             <StatCard label="Mata Pelajaran" value={totalMapel} accent="bg-slate-500" />
@@ -115,7 +113,7 @@ export default async function DashboardPage() {
           <Card
             title={isGuru ? "Tugas yang Saya Buat" : isSiswa ? "Tugas Saya" : "Tugas Terakhir"}
             action={
-              <Link href="/tugas" className="text-xs font-semibold text-blue-600 hover:underline">
+              <Link href="/tugas" className="text-xs font-semibold text-[#2563EB] hover:underline">
                 Kelola tugas
               </Link>
             }

@@ -20,7 +20,7 @@ const TARGET = [
 export default async function PengumumanPage() {
   const user = await getSession();
   if (!user) return null;
-  requireRole(user.role, ["ADMIN", "GURU", "SISWA", "KEPSEK", "KURIKULUM"]);
+  requireRole(user.role, ["ADMIN", "GURU", "SISWA"]);
 
   const bisaBuat = user.role !== "SISWA";
 

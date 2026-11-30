@@ -15,7 +15,7 @@ export default async function AbsensiPage() {
 
   // Absensi hanya dipakai Administrator, Kepala Sekolah, dan Kurikulum,
   // jadi tabel selalu menampilkan nama siswa.
-  requireRole(user.role, ["ADMIN", "KEPSEK", "KURIKULUM"]);
+  requireRole(user.role, ["ADMIN"]);
 
   // Ketiganya boleh mencatat kehadiran untuk seluruh kelas.
   const canInput = true;

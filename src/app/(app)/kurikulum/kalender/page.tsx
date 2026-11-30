@@ -23,7 +23,7 @@ function bulan(d: Date) {
 export default async function KalenderPage() {
   const user = await getSession();
   if (!user) return null;
-  requireRole(user.role, ["ADMIN", "KEPSEK", "KURIKULUM"]);
+  requireRole(user.role, ["ADMIN"]);
 
   const canManage = user.role === "ADMIN" || user.role === "KURIKULUM";
 

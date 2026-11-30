@@ -30,6 +30,9 @@ model User {
   absensi      Absensi[]
   pengumuman   Pengumuman[]
   modulAjar    ModulAjar[]
+  materiDibuat Materi[]       @relation("GuruMateri")
+  asesmenDibuat Asesmen[]     @relation("GuruAsesmen")
+  jawabanAsesmen JawabanAsesmen[]
 }
 
 model Kelas {
@@ -46,6 +49,8 @@ model Kelas {
   jadwal  Jadwal[]
   tugas   Tugas[]
   modulAjar ModulAjar[]
+  materi  Materi[]
+  asesmen Asesmen[]
 }
 
 model Mapel {
@@ -60,6 +65,8 @@ model Mapel {
   tugas Tugas[]
   capaian Capaian[]
   modulAjar ModulAjar[]
+  materi Materi[]
+  asesmen Asesmen[]
 }
 
 model Jadwal {
@@ -208,4 +215,70 @@ model TahunAjaran {
   semester  Int      @default(1)
   aktif     Boolean  @default(false)
   createdAt DateTime @default(now())
+}
+
+/// Materi pembelajaran per kelas dan mata pelajaran.
+model Materi {
+  id           String   @id @default(cuid())
+  judul        String
+  deskripsi    String?
+  tipeLampiran String   @default("link") // link | dokumen
+  lampiranUrl  String
+  dibuatPada   DateTime @default(now())
+
+  mapelId String
+  kelasId String
+  guruId  String
+
+  mapel Mapel @relation(fields: [mapelId], references: [id], onDelete: Cascade)
+  kelas Kelas @relation(fields: [kelasId], references: [id], onDelete: Cascade)
+  guru  User  @relation("GuruMateri", fields: [guruId], references: [id], onDelete: Cascade)
+}
+
+/// Kuis atau ujian online yang dibuat guru untuk siswa kelas tertentu.
+model Asesmen {
+  id          String   @id @default(cuid())
+  judul       String
+  deskripsi   String?
+  jenis       String   @default("KUIS") // KUIS | UJIAN
+  durasiMenit Int      @default(30)
+  dibuatPada  DateTime @default(now())
+
+  mapelId String
+  kelasId String
+  guruId  String
+
+  mapel   Mapel          @relation(fields: [mapelId], references: [id], onDelete: Cascade)
+  kelas   Kelas          @relation(fields: [kelasId], references: [id], onDelete: Cascade)
+  guru    User           @relation("GuruAsesmen", fields: [guruId], references: [id], onDelete: Cascade)
+  soal    SoalAsesmen[]
+  jawaban JawabanAsesmen[]
+}
+
+model SoalAsesmen {
+  id           String  @id @default(cuid())
+  asesmenId    String
+  urutan       Int
+  tipe         String  // pg | esai
+  pertanyaan   String
+  pilihan      String  @default("[]") // JSON array string untuk pilihan PG
+  jawabanBenar Int?    // index ke array pilihan
+  poin         Int     @default(10)
+
+  asesmen Asesmen @relation(fields: [asesmenId], references: [id], onDelete: Cascade)
+}
+
+model JawabanAsesmen {
+  id         String   @id @default(cuid())
+  asesmenId  String
+  siswaId    String
+  jawaban    String   // JSON array jawaban siswa per soal
+  nilaiTotal Float    @default(0)
+  status     String   @default("selesai") // menunggu_penilaian | selesai
+  submitPada DateTime @default(now())
+
+  asesmen Asesmen @relation(fields: [asesmenId], references: [id], onDelete: Cascade)
+  siswa   User    @relation(fields: [siswaId], references: [id], onDelete: Cascade)
+
+  @@unique([asesmenId, siswaId])
 }

@@ -3,17 +3,10 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
-export type DemoAccount = {
-  email: string;
-  name: string;
-  role: string;
-  password: string;
-};
-
 const inputNeu =
-  "w-full rounded-2xl border border-slate-200 bg-slate-50 px-11 py-3 text-sm text-slate-800 placeholder:text-slate-400 shadow-inner outline-none transition focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-200";
+  "w-full rounded-xl border border-[#E2E8F0] bg-[#F5F7FA] px-11 py-3 text-sm text-[#172B4D] placeholder:text-slate-400 outline-none transition focus:border-[#2563EB] focus:bg-white focus:ring-2 focus:ring-[#60A5FA]/25";
 
-export default function LoginForm({ demo }: { demo: DemoAccount[] }) {
+export default function LoginForm() {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -134,11 +127,11 @@ export default function LoginForm({ demo }: { demo: DemoAccount[] }) {
             <input
               type="checkbox"
               defaultChecked
-              className="h-4 w-4 rounded accent-blue-700"
+              className="h-4 w-4 rounded accent-[#2563EB]"
             />
             Remember Me
           </label>
-          <a href="#" className="text-sm font-medium text-blue-700 transition hover:text-blue-900">
+          <a href="#" className="text-sm font-medium text-[#2563EB] transition hover:text-[#172B4D]">
             Forgot Password?
           </a>
         </div>
@@ -152,48 +145,16 @@ export default function LoginForm({ demo }: { demo: DemoAccount[] }) {
           </p>
         )}
 
-        {/* Tombol login gradien biru */}
         <button
           type="submit"
           disabled={loading}
-          className="relative w-full overflow-hidden rounded-full bg-gradient-to-r from-blue-700 to-blue-500 py-3.5 text-sm font-semibold tracking-wide text-white shadow-lg shadow-blue-300/60 transition hover:from-blue-800 hover:to-blue-600 disabled:opacity-60"
+          className="w-full rounded-xl bg-[#172B4D] py-3 text-sm font-semibold tracking-wide text-white shadow-sm transition hover:bg-[#243B5A] disabled:opacity-60"
         >
           <span className="flex items-center justify-center gap-2">
             {loading ? "Memproses..." : "Login"}
           </span>
         </button>
       </form>
-
-      {/* Akun demo */}
-      {demo.length > 0 && (
-        <div className="mt-6 border-t border-slate-200 pt-5">
-          <p className="text-center text-[11px] font-semibold uppercase tracking-widest text-slate-400">
-            Akun demo cepat
-          </p>
-          <div className="mt-3 grid gap-1.5">
-            {demo.map((d) => (
-              <button
-                key={d.email}
-                type="button"
-                onClick={() => {
-                  setEmail(d.email);
-                  setPassword(d.password);
-                  setError("");
-                }}
-                className="flex items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-left text-xs text-slate-700 shadow-sm transition hover:border-blue-300 hover:bg-blue-50"
-              >
-                <span className="min-w-0">
-                  <span className="block font-semibold">
-                    {d.name} ({d.role})
-                  </span>
-                  <span className="block truncate text-[11px] text-slate-400">{d.email}</span>
-                </span>
-                <span className="shrink-0 font-semibold text-blue-700">Pakai</span>
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
     </>
   );
 }

@@ -30,7 +30,7 @@ function fmtDeadline(d: Date) {
 export default async function TugasPage() {
   const user = await getSession();
   if (!user) return null;
-  requireRole(user.role, ["ADMIN", "GURU", "SISWA", "KEPSEK", "KURIKULUM"]);
+  requireRole(user.role, ["ADMIN", "GURU", "SISWA"]);
 
   const isSiswa = user.role === "SISWA";
   const isGuru = user.role === "GURU";
@@ -126,7 +126,7 @@ export default async function TugasPage() {
                       href={t.lampiran}
                       target="_blank"
                       rel="noreferrer noopener"
-                      className="mt-2 inline-flex items-center gap-1.5 text-sm font-medium text-blue-600 hover:underline"
+                      className="mt-2 inline-flex items-center gap-1.5 text-sm font-medium text-[#2563EB] hover:underline"
                     >
                       <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                         <path d="M10 13a5 5 0 007.5.5l3-3a5 5 0 00-7-7l-1.7 1.7" />

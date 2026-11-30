@@ -21,7 +21,7 @@ export const BRAND = {
 
   /** Aset di /public. */
   logo: "/logo-sekolah.png",
-  hero: "/landing.jpg",
+  hero: "/sekolah-cn.webp",
 
   /** Aksen emas yang diambil dari warna logo (dipakai hemat, bukan sebagai warna UI utama). */
   accent: "text-amber-300",

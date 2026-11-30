@@ -7,6 +7,10 @@ async function main() {
   const hash = (p: string) => bcrypt.hashSync(p, 10);
 
   // ===== Users =====
+  await prisma.jawabanAsesmen.deleteMany();
+  await prisma.soalAsesmen.deleteMany();
+  await prisma.asesmen.deleteMany();
+  await prisma.materi.deleteMany();
   await prisma.tahunAjaran.deleteMany();
   await prisma.kalenderAkademik.deleteMany();
   await prisma.modulAjar.deleteMany();
@@ -74,7 +78,7 @@ async function main() {
 
   const siswa1 = await prisma.user.create({
     data: {
-      name: "Zahra",
+      name: "Themilo",
       email: "siswa@sekolah.test",
       password: await hash("siswa123"),
       role: "SISWA",
@@ -461,6 +465,62 @@ async function main() {
       { nama: "2024/2025", semester: 2, aktif: false },
       { nama: "2025/2026", semester: 1, aktif: true },
     ],
+  });
+
+  // ===== Materi & Asesmen (Kuis / Ujian) =====
+  await prisma.materi.createMany({
+    data: [
+      {
+        judul: "Pengenalan Descriptive Text",
+        deskripsi: "Struktur teks, ciri kebahasaan, dan contoh paragraf deskriptif.",
+        tipeLampiran: "link",
+        lampiranUrl: "https://drive.google.com/file/d/contoh-descriptive-text",
+        mapelId: bing.id,
+        kelasId: kelasX.id,
+        guruId: guru.id,
+      },
+      {
+        judul: "Pancasila sebagai Dasar Negara",
+        deskripsi: "Ringkasan materi bab 1 dan studi kasus penerapan nilai Pancasila.",
+        tipeLampiran: "dokumen",
+        lampiranUrl: "materi-pancasila-bab1.pdf",
+        mapelId: pjk.id,
+        kelasId: kelasX.id,
+        guruId: guru.id,
+      },
+    ],
+  });
+
+  await prisma.asesmen.create({
+    data: {
+      judul: "Kuis Descriptive Text",
+      deskripsi: "Evaluasi pemahaman struktur dan kosakata teks deskriptif.",
+      jenis: "KUIS",
+      durasiMenit: 20,
+      mapelId: bing.id,
+      kelasId: kelasX.id,
+      guruId: guru.id,
+      soal: {
+        create: [
+          {
+            urutan: 1,
+            tipe: "pg",
+            pertanyaan: "Bagian pertama dari struktur Descriptive Text adalah...",
+            pilihan: JSON.stringify(["Orientation", "Identification", "Complication", "Resolution"]),
+            jawabanBenar: 1,
+            poin: 50,
+          },
+          {
+            urutan: 2,
+            tipe: "pg",
+            pertanyaan: "Tense yang paling sering digunakan dalam Descriptive Text adalah...",
+            pilihan: JSON.stringify(["Simple Past Tense", "Simple Present Tense", "Past Continuous", "Future Perfect"]),
+            jawabanBenar: 1,
+            poin: 50,
+          },
+        ],
+      },
+    },
   });
 
   console.log("Seed selesai. Akun demo:");

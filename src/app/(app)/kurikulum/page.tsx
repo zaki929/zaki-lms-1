@@ -18,7 +18,7 @@ function fmt(d: Date) {
 export default async function KurikulumPage() {
   const user = await getSession();
   if (!user) return null;
-  requireRole(user.role, ["ADMIN", "KEPSEK", "KURIKULUM"]);
+  requireRole(user.role, ["ADMIN"]);
 
   const [mapel, totalCp, totalTp, totalAtp, modul, kalender, guruList, totalKelas, totalGuru] =
     await Promise.all([
