@@ -1238,8 +1238,78 @@ type SoalInput = {
   pertanyaan: string;
   pilihan?: string[];
   jawabanBenar?: number | null;
+  pembahasan?: string;
   poin: number;
 };
+
+function boolFlag(fd: FormData, key: string, defaultValue: boolean): boolean {
+  const raw = fd.get(key);
+  if (raw === null) return defaultValue;
+  const s = String(raw).toLowerCase();
+  if (s === "true" || s === "on" || s === "1") return true;
+  if (s === "false" || s === "0") return false;
+  return defaultValue;
+}
+
+async function syncNilaiAsesmen(opts: {
+  asesmenId: string;
+  judul: string;
+  jenis: string;
+  guruId: string;
+  siswaId: string;
+  isLatihan: boolean;
+  totalPoinMaks: number;
+  nilaiTotal: number;
+}) {
+  let nilaiDipakai = opts.nilaiTotal;
+  if (opts.isLatihan) {
+    const terbaik = await prisma.jawabanAsesmen.findFirst({
+      where: { asesmenId: opts.asesmenId, siswaId: opts.siswaId, status: "selesai" },
+      orderBy: { nilaiTotal: "desc" },
+      select: { nilaiTotal: true },
+    });
+    if (terbaik && terbaik.nilaiTotal > nilaiDipakai) {
+      nilaiDipakai = terbaik.nilaiTotal;
+    }
+  }
+
+  const skor100 =
+    opts.totalPoinMaks > 0
+      ? Math.min(100, Math.max(0, Math.round((nilaiDipakai / opts.totalPoinMaks) * 1000) / 10))
+      : 0;
+
+  const ta = await prisma.tahunAjaran.findFirst({
+    where: { aktif: true },
+    select: { semester: true },
+  });
+  const semester = ta?.semester ?? 1;
+  const tipe = opts.jenis === "KUIS" ? "KUIS" : "HARIAN";
+  const prefix = opts.isLatihan ? "Latihan Kuis" : opts.jenis === "KUIS" ? "Kuis" : "Ujian";
+  const catatan = `${prefix}: ${opts.judul} (skor ${nilaiDipakai}/${opts.totalPoinMaks})`;
+
+  const existing = await prisma.nilai.findFirst({
+    where: { asesmenId: opts.asesmenId, siswaId: opts.siswaId },
+  });
+
+  if (existing) {
+    await prisma.nilai.update({
+      where: { id: existing.id },
+      data: { nilai: skor100, catatan, tipe, semester },
+    });
+  } else {
+    await prisma.nilai.create({
+      data: {
+        siswaId: opts.siswaId,
+        asesmenId: opts.asesmenId,
+        guruId: opts.guruId,
+        tipe,
+        semester,
+        nilai: skor100,
+        catatan,
+      },
+    });
+  }
+}
 
 async function createAsesmen(fd: FormData): Promise<ActionState> {
   const u = await currentUser();
@@ -1252,6 +1322,9 @@ async function createAsesmen(fd: FormData): Promise<ActionState> {
   const mapelId = str(fd, "mapelId");
   const kelasId = str(fd, "kelasId");
   const soalRaw = str(fd, "soalJson");
+  const isLatihan = boolFlag(fd, "isLatihan", false);
+  const tampilkanPembahasan = boolFlag(fd, "tampilkanPembahasan", true);
+  const sinkronNilai = boolFlag(fd, "sinkronNilai", true);
 
   if (!judul) return err("Judul asesmen wajib diisi.");
   if (!mapelId || !kelasId) return err("Mata pelajaran dan kelas wajib dipilih.");
@@ -1293,6 +1366,9 @@ async function createAsesmen(fd: FormData): Promise<ActionState> {
       deskripsi,
       jenis,
       durasiMenit,
+      isLatihan,
+      tampilkanPembahasan,
+      sinkronNilai,
       mapelId,
       kelasId,
       guruId: u.id,
@@ -1303,6 +1379,7 @@ async function createAsesmen(fd: FormData): Promise<ActionState> {
           pertanyaan: s.pertanyaan.trim(),
           pilihan: s.tipe === "pg" ? JSON.stringify((s.pilihan ?? []).map((p) => p.trim()).filter(Boolean)) : "[]",
           jawabanBenar: s.tipe === "pg" ? Number(s.jawabanBenar) : null,
+          pembahasan: s.pembahasan?.trim() || null,
           poin: Number(s.poin),
         })),
       },
@@ -1310,6 +1387,8 @@ async function createAsesmen(fd: FormData): Promise<ActionState> {
   });
 
   revalidatePath("/asesmen");
+  revalidatePath("/kuis");
+  revalidatePath("/dashboard");
   return ok(`${jenis === "UJIAN" ? "Ujian" : "Kuis"} "${judul}" dibuat.`);
 }
 
@@ -1324,8 +1403,12 @@ async function deleteAsesmen(fd: FormData): Promise<ActionState> {
     return err("Anda hanya bisa menghapus asesmen yang Anda buat.");
   }
 
+  await prisma.nilai.deleteMany({ where: { asesmenId: id } });
   await prisma.asesmen.delete({ where: { id } });
   revalidatePath("/asesmen");
+  revalidatePath("/kuis");
+  revalidatePath("/nilai");
+  revalidatePath("/dashboard");
   return ok("Asesmen dihapus.");
 }
 
@@ -1357,10 +1440,14 @@ async function submitJawabanAsesmen(fd: FormData): Promise<ActionState> {
     return err("Anda bukan anggota kelas untuk asesmen ini.");
   }
 
-  const sudah = await prisma.jawabanAsesmen.findUnique({
-    where: { asesmenId_siswaId: { asesmenId, siswaId: u.id } },
+  const riwayat = await prisma.jawabanAsesmen.findMany({
+    where: { asesmenId, siswaId: u.id },
+    orderBy: { percobaan: "desc" },
+    select: { id: true, percobaan: true },
   });
-  if (sudah) return err("Anda sudah mengerjakan asesmen ini.");
+  if (!asesmen.isLatihan && riwayat.length > 0) {
+    return err("Anda sudah mengerjakan asesmen ini.");
+  }
 
   let inputMap: Record<string, { jawabanPg?: number | null; jawabanEsai?: string }> = {};
   try {
@@ -1370,8 +1457,10 @@ async function submitJawabanAsesmen(fd: FormData): Promise<ActionState> {
   }
 
   let totalPg = 0;
+  let totalPoinMaks = 0;
   let adaEsai = false;
   const items: JawabanItem[] = asesmen.soal.map((s) => {
+    totalPoinMaks += s.poin;
     const ans = inputMap[s.id] ?? {};
     if (s.tipe === "pg") {
       const pilih = typeof ans.jawabanPg === "number" ? ans.jawabanPg : null;
@@ -1396,22 +1485,42 @@ async function submitJawabanAsesmen(fd: FormData): Promise<ActionState> {
     };
   });
 
+  const percobaan = (riwayat[0]?.percobaan ?? 0) + 1;
+
   await prisma.jawabanAsesmen.create({
     data: {
       asesmenId,
       siswaId: u.id,
+      percobaan,
       jawaban: JSON.stringify(items),
       nilaiTotal: totalPg,
       status: adaEsai ? "menunggu_penilaian" : "selesai",
     },
   });
 
+  if (!adaEsai && asesmen.sinkronNilai) {
+    await syncNilaiAsesmen({
+      asesmenId: asesmen.id,
+      judul: asesmen.judul,
+      jenis: asesmen.jenis,
+      guruId: asesmen.guruId,
+      siswaId: u.id,
+      isLatihan: asesmen.isLatihan,
+      totalPoinMaks,
+      nilaiTotal: totalPg,
+    });
+  }
+
   revalidatePath("/asesmen");
   revalidatePath(`/asesmen/${asesmenId}`);
+  revalidatePath("/kuis");
+  revalidatePath(`/kuis/${asesmenId}`);
+  revalidatePath("/nilai");
+  revalidatePath("/dashboard");
   return ok(
     adaEsai
       ? "Jawaban terkirim. Menunggu penilaian esai dari guru."
-      : `Asesmen selesai! Nilai Anda: ${totalPg}.`
+      : `${asesmen.jenis === "KUIS" ? "Kuis" : "Asesmen"} selesai! Skor Anda: ${totalPg}/${totalPoinMaks}.`
   );
 }
 
@@ -1425,7 +1534,11 @@ async function nilaiEsaiAsesmen(fd: FormData): Promise<ActionState> {
 
   const row = await prisma.jawabanAsesmen.findUnique({
     where: { id: jawabanId },
-    include: { asesmen: true },
+    include: {
+      asesmen: {
+        include: { soal: { select: { poin: true } } },
+      },
+    },
   });
   if (!row) return err("Jawaban tidak ditemukan.");
   if (u.role === "GURU" && row.asesmen.guruId !== u.id) {
@@ -1466,8 +1579,26 @@ async function nilaiEsaiAsesmen(fd: FormData): Promise<ActionState> {
     },
   });
 
+  if (row.asesmen.sinkronNilai) {
+    const totalPoinMaks = row.asesmen.soal.reduce((acc, s) => acc + s.poin, 0);
+    await syncNilaiAsesmen({
+      asesmenId: row.asesmen.id,
+      judul: row.asesmen.judul,
+      jenis: row.asesmen.jenis,
+      guruId: row.asesmen.guruId,
+      siswaId: row.siswaId,
+      isLatihan: row.asesmen.isLatihan,
+      totalPoinMaks,
+      nilaiTotal: total,
+    });
+  }
+
   revalidatePath(`/asesmen/${row.asesmenId}`);
   revalidatePath("/asesmen");
+  revalidatePath(`/kuis/${row.asesmenId}`);
+  revalidatePath("/kuis");
+  revalidatePath("/nilai");
+  revalidatePath("/dashboard");
   return ok(`Nilai diperbarui. Total: ${total}.`);
 }
 

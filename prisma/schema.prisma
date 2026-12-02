@@ -3,12 +3,12 @@ generator client {
 }
 
 datasource db {
-  provider = "sqlite"
-  url      = "file:./dev.db"
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
 }
 
 model User {
-  id        String   @id @default(cuid())
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
   name      String
   email     String   @unique
   password  String
@@ -21,186 +21,198 @@ model User {
   active    Boolean  @default(true)
   createdAt DateTime @default(now())
 
-  kelasDiajar Kelas[]    @relation("GuruKelas")
-  kelasDiikuti Kelas[]    @relation("SiswaKelas")
-  tugasDibuat  Tugas[]    @relation("GuruTugas")
-  pengumpulan  Pengumpulan[]
-  nilaiDiberi  Nilai[]     @relation("GuruNilai")
-  nilai        Nilai[]     @relation("SiswaNilai")
-  absensi      Absensi[]
-  pengumuman   Pengumuman[]
-  modulAjar    ModulAjar[]
-  materiDibuat Materi[]       @relation("GuruMateri")
-  asesmenDibuat Asesmen[]     @relation("GuruAsesmen")
+  kelasDiajar Kelas[] @relation("GuruKelas")
+
+  kelasDiikutiIds String[] @db.ObjectId
+  kelasDiikuti    Kelas[]  @relation("SiswaKelas", fields: [kelasDiikutiIds], references: [id])
+
+  tugasDibuat    Tugas[]          @relation("GuruTugas")
+  pengumpulan    Pengumpulan[]
+  nilaiDiberi    Nilai[]          @relation("GuruNilai")
+  nilai          Nilai[]          @relation("SiswaNilai")
+  absensi        Absensi[]
+  pengumuman     Pengumuman[]
+  modulAjar      ModulAjar[]
+  materiDibuat   Materi[]         @relation("GuruMateri")
+  asesmenDibuat  Asesmen[]        @relation("GuruAsesmen")
   jawabanAsesmen JawabanAsesmen[]
 }
 
 model Kelas {
-  id     String @id @default(cuid())
-  nama   String
+  id      String  @id @default(auto()) @map("_id") @db.ObjectId
+  nama    String
   tingkat String
-  tahun  String
-  wali   String?
+  tahun   String
+  wali    String?
 
-  guru    User? @relation("GuruKelas", fields: [guruId], references: [id])
-  guruId  String?
-  siswa   User[] @relation("SiswaKelas")
-  mapel   Mapel[]
-  jadwal  Jadwal[]
-  tugas   Tugas[]
+  guruId String? @db.ObjectId
+  guru   User?   @relation("GuruKelas", fields: [guruId], references: [id])
+
+  siswaIds String[] @db.ObjectId
+  siswa    User[]   @relation("SiswaKelas", fields: [siswaIds], references: [id])
+
+  mapelIds String[] @db.ObjectId
+  mapel    Mapel[]  @relation(fields: [mapelIds], references: [id])
+
+  jadwal    Jadwal[]
+  tugas     Tugas[]
   modulAjar ModulAjar[]
-  materi  Materi[]
-  asesmen Asesmen[]
+  materi    Materi[]
+  asesmen   Asesmen[]
 }
 
 model Mapel {
-  id       String @id @default(cuid())
-  nama     String
-  kode     String @unique
+  id        String  @id @default(auto()) @map("_id") @db.ObjectId
+  nama      String
+  kode      String  @unique
   deskripsi String?
-  guruId   String?
+  guruId    String?
 
-  kelas Kelas[]
-  jadwal Jadwal[]
-  tugas Tugas[]
-  capaian Capaian[]
+  kelasIds String[] @db.ObjectId
+  kelas    Kelas[]  @relation(fields: [kelasIds], references: [id])
+
+  jadwal    Jadwal[]
+  tugas     Tugas[]
+  capaian   Capaian[]
   modulAjar ModulAjar[]
-  materi Materi[]
-  asesmen Asesmen[]
+  materi    Materi[]
+  asesmen   Asesmen[]
 }
 
 model Jadwal {
-  id      String @id @default(cuid())
-  hari    String
-  jamMulai String
+  id         String  @id @default(auto()) @map("_id") @db.ObjectId
+  hari       String
+  jamMulai   String
   jamSelesai String
-  ruangan String?
+  ruangan    String?
 
-  kelasId String
-  mapelId String
-  kelas   Kelas @relation(fields: [kelasId], references: [id], onDelete: Cascade)
-  mapel   Mapel @relation(fields: [mapelId], references: [id], onDelete: Cascade)
+  kelasId String @db.ObjectId
+  mapelId String @db.ObjectId
+  kelas   Kelas  @relation(fields: [kelasId], references: [id], onDelete: Cascade)
+  mapel   Mapel  @relation(fields: [mapelId], references: [id], onDelete: Cascade)
 }
 
 model Tugas {
-  id          String   @id @default(cuid())
-  judul       String
-  deskripsi   String
-  deadline    DateTime
-  lampiran    String?
-  dibuatPada  DateTime @default(now())
+  id         String   @id @default(auto()) @map("_id") @db.ObjectId
+  judul      String
+  deskripsi  String
+  deadline   DateTime
+  lampiran   String?
+  dibuatPada DateTime @default(now())
 
-  guruId String
-  kelasId String
-  mapelId String
-  guru   User  @relation("GuruTugas", fields: [guruId], references: [id])
-  kelas   Kelas @relation(fields: [kelasId], references: [id], onDelete: Cascade)
-  mapel   Mapel @relation(fields: [mapelId], references: [id])
+  guruId  String @db.ObjectId
+  kelasId String @db.ObjectId
+  mapelId String @db.ObjectId
+  guru    User   @relation("GuruTugas", fields: [guruId], references: [id])
+  kelas   Kelas  @relation(fields: [kelasId], references: [id], onDelete: Cascade)
+  mapel   Mapel  @relation(fields: [mapelId], references: [id])
 
   pengumpulan Pengumpulan[]
   nilai       Nilai[]
 }
 
 model Pengumpulan {
-  id        String   @id @default(cuid())
-  file      String?
-  catatan   String?
+  id         String   @id @default(auto()) @map("_id") @db.ObjectId
+  file       String?
+  catatan    String?
   nilaiAkhir Float?
   submitPada DateTime @default(now())
 
-  tugasId String
-  siswaId String
-  tugas   Tugas @relation(fields: [tugasId], references: [id], onDelete: Cascade)
-  siswa   User  @relation(fields: [siswaId], references: [id], onDelete: Cascade)
+  tugasId String @db.ObjectId
+  siswaId String @db.ObjectId
+  tugas   Tugas  @relation(fields: [tugasId], references: [id], onDelete: Cascade)
+  siswa   User   @relation(fields: [siswaId], references: [id], onDelete: Cascade)
 }
 
 model Nilai {
-  id        String @id @default(cuid())
-  tipe      String // UTS | UAS | TUGAS | HARIAN
-  semester  Int    @default(1)
-  nilai     Float
-  catatan   String?
+  id       String @id @default(auto()) @map("_id") @db.ObjectId
+  tipe     String // UTS | UAS | TUGAS | HARIAN
+  semester Int    @default(1)
+  nilai    Float
+  catatan  String?
 
-  siswaId String
-  tugasId String?
-  guruId  String
-  siswa   User  @relation("SiswaNilai", fields: [siswaId], references: [id], onDelete: Cascade)
-  tugas   Tugas? @relation(fields: [tugasId], references: [id])
-  guru    User  @relation("GuruNilai", fields: [guruId], references: [id])
+  siswaId   String   @db.ObjectId
+  tugasId   String?  @db.ObjectId
+  asesmenId String?  @db.ObjectId
+  guruId    String   @db.ObjectId
+  siswa     User     @relation("SiswaNilai", fields: [siswaId], references: [id], onDelete: Cascade)
+  tugas     Tugas?   @relation(fields: [tugasId], references: [id])
+  asesmen   Asesmen? @relation(fields: [asesmenId], references: [id], onDelete: SetNull)
+  guru      User     @relation("GuruNilai", fields: [guruId], references: [id])
 }
 
 model Absensi {
-  id       String @id @default(cuid())
-  tanggal  DateTime
-  status   String // HADIR | IZIN | SAKIT | ALFA
-  catatan  String?
+  id      String   @id @default(auto()) @map("_id") @db.ObjectId
+  tanggal DateTime
+  status  String // HADIR | IZIN | SAKIT | ALFA
+  catatan String?
 
-  siswaId String
-  siswa   User @relation(fields: [siswaId], references: [id], onDelete: Cascade)
+  siswaId String @db.ObjectId
+  siswa   User   @relation(fields: [siswaId], references: [id], onDelete: Cascade)
 
   @@unique([siswaId, tanggal])
 }
 
 model Pengumuman {
-  id     String @id @default(cuid())
-  judul  String
-  isi    String
-  target String // SEMUA | GURU | SISWA | KEPSEK | KURIKULUM
+  id         String   @id @default(auto()) @map("_id") @db.ObjectId
+  judul      String
+  isi        String
+  target     String // SEMUA | GURU | SISWA | KEPSEK | KURIKULUM
   dibuatPada DateTime @default(now())
 
-  authorId String
-  author   User @relation(fields: [authorId], references: [id])
+  authorId String @db.ObjectId
+  author   User   @relation(fields: [authorId], references: [id])
 }
 
 /// Capaian Pembelajaran (CP) per mata pelajaran & fase.
 model Capaian {
-  id        String @id @default(cuid())
+  id        String @id @default(auto()) @map("_id") @db.ObjectId
   fase      String // A | B | C | D | E | F
   deskripsi String
-  mapelId   String
-  mapel     Mapel @relation(fields: [mapelId], references: [id], onDelete: Cascade)
+  mapelId   String @db.ObjectId
+  mapel     Mapel  @relation(fields: [mapelId], references: [id], onDelete: Cascade)
   tujuan    Tujuan[]
 }
 
 /// Tujuan Pembelajaran (TP) di bawah satu CP.
 model Tujuan {
-  id        String @id @default(cuid())
+  id        String  @id @default(auto()) @map("_id") @db.ObjectId
   deskripsi String
-  urutan    Int    @default(1)
-  capaianId String
+  urutan    Int     @default(1)
+  capaianId String  @db.ObjectId
   capaian   Capaian @relation(fields: [capaianId], references: [id], onDelete: Cascade)
   atp       Atp[]
 }
 
 /// Alur Tujuan Pembelajaran (ATP) di bawah satu TP.
 model Atp {
-  id       String  @id @default(cuid())
+  id       String  @id @default(auto()) @map("_id") @db.ObjectId
   judul    String
   alokasi  String?
   urutan   Int     @default(1)
-  tujuanId String
-  tujuan   Tujuan @relation(fields: [tujuanId], references: [id], onDelete: Cascade)
+  tujuanId String  @db.ObjectId
+  tujuan   Tujuan  @relation(fields: [tujuanId], references: [id], onDelete: Cascade)
 }
 
 /// Modul ajar / perangkat pembelajaran yang disusun guru.
 model ModulAjar {
-  id        String   @id @default(cuid())
-  judul     String
-  status    String   @default("DRAFT") // DRAFT | REVIEW | SELESAI
-  file      String?
+  id         String   @id @default(auto()) @map("_id") @db.ObjectId
+  judul      String
+  status     String   @default("DRAFT") // DRAFT | REVIEW | SELESAI
+  file       String?
   dibuatPada DateTime @default(now())
 
-  mapelId String
-  kelasId String?
-  guruId  String
-  mapel   Mapel @relation(fields: [mapelId], references: [id], onDelete: Cascade)
-  kelas   Kelas? @relation(fields: [kelasId], references: [id], onDelete: SetNull)
-  guru    User  @relation(fields: [guruId], references: [id], onDelete: Cascade)
+  mapelId String  @db.ObjectId
+  kelasId String? @db.ObjectId
+  guruId  String  @db.ObjectId
+  mapel   Mapel   @relation(fields: [mapelId], references: [id], onDelete: Cascade)
+  kelas   Kelas?  @relation(fields: [kelasId], references: [id], onDelete: SetNull)
+  guru    User    @relation(fields: [guruId], references: [id], onDelete: Cascade)
 }
 
 /// Agenda kalender akademik sekolah.
 model KalenderAkademik {
-  id         String    @id @default(cuid())
+  id         String    @id @default(auto()) @map("_id") @db.ObjectId
   judul      String
   jenis      String    // KEGIATAN | UJIAN | LIBUR | RAPAT
   mulai      DateTime
@@ -210,7 +222,7 @@ model KalenderAkademik {
 
 /// Tahun ajaran yang sedang berlaku dan semester aktifnya.
 model TahunAjaran {
-  id        String   @id @default(cuid())
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
   nama      String   @unique
   semester  Int      @default(1)
   aktif     Boolean  @default(false)
@@ -219,16 +231,16 @@ model TahunAjaran {
 
 /// Materi pembelajaran per kelas dan mata pelajaran.
 model Materi {
-  id           String   @id @default(cuid())
+  id           String   @id @default(auto()) @map("_id") @db.ObjectId
   judul        String
   deskripsi    String?
   tipeLampiran String   @default("link") // link | dokumen
   lampiranUrl  String
   dibuatPada   DateTime @default(now())
 
-  mapelId String
-  kelasId String
-  guruId  String
+  mapelId String @db.ObjectId
+  kelasId String @db.ObjectId
+  guruId  String @db.ObjectId
 
   mapel Mapel @relation(fields: [mapelId], references: [id], onDelete: Cascade)
   kelas Kelas @relation(fields: [kelasId], references: [id], onDelete: Cascade)
@@ -237,41 +249,47 @@ model Materi {
 
 /// Kuis atau ujian online yang dibuat guru untuk siswa kelas tertentu.
 model Asesmen {
-  id          String   @id @default(cuid())
-  judul       String
-  deskripsi   String?
-  jenis       String   @default("KUIS") // KUIS | UJIAN
-  durasiMenit Int      @default(30)
-  dibuatPada  DateTime @default(now())
+  id                  String   @id @default(auto()) @map("_id") @db.ObjectId
+  judul               String
+  deskripsi           String?
+  jenis               String   @default("KUIS") // KUIS | UJIAN
+  durasiMenit         Int      @default(30)
+  isLatihan           Boolean  @default(false)
+  tampilkanPembahasan Boolean  @default(true)
+  sinkronNilai        Boolean  @default(true)
+  dibuatPada          DateTime @default(now())
 
-  mapelId String
-  kelasId String
-  guruId  String
+  mapelId String @db.ObjectId
+  kelasId String @db.ObjectId
+  guruId  String @db.ObjectId
 
-  mapel   Mapel          @relation(fields: [mapelId], references: [id], onDelete: Cascade)
-  kelas   Kelas          @relation(fields: [kelasId], references: [id], onDelete: Cascade)
-  guru    User           @relation("GuruAsesmen", fields: [guruId], references: [id], onDelete: Cascade)
+  mapel   Mapel            @relation(fields: [mapelId], references: [id], onDelete: Cascade)
+  kelas   Kelas            @relation(fields: [kelasId], references: [id], onDelete: Cascade)
+  guru    User             @relation("GuruAsesmen", fields: [guruId], references: [id], onDelete: Cascade)
   soal    SoalAsesmen[]
   jawaban JawabanAsesmen[]
+  nilai   Nilai[]
 }
 
 model SoalAsesmen {
-  id           String  @id @default(cuid())
-  asesmenId    String
+  id           String  @id @default(auto()) @map("_id") @db.ObjectId
+  asesmenId    String  @db.ObjectId
   urutan       Int
   tipe         String  // pg | esai
   pertanyaan   String
   pilihan      String  @default("[]") // JSON array string untuk pilihan PG
   jawabanBenar Int?    // index ke array pilihan
+  pembahasan   String?
   poin         Int     @default(10)
 
   asesmen Asesmen @relation(fields: [asesmenId], references: [id], onDelete: Cascade)
 }
 
 model JawabanAsesmen {
-  id         String   @id @default(cuid())
-  asesmenId  String
-  siswaId    String
+  id         String   @id @default(auto()) @map("_id") @db.ObjectId
+  asesmenId  String   @db.ObjectId
+  siswaId    String   @db.ObjectId
+  percobaan  Int      @default(1)
   jawaban    String   // JSON array jawaban siswa per soal
   nilaiTotal Float    @default(0)
   status     String   @default("selesai") // menunggu_penilaian | selesai
@@ -280,5 +298,5 @@ model JawabanAsesmen {
   asesmen Asesmen @relation(fields: [asesmenId], references: [id], onDelete: Cascade)
   siswa   User    @relation(fields: [siswaId], references: [id], onDelete: Cascade)
 
-  @@unique([asesmenId, siswaId])
+  @@index([asesmenId, siswaId])
 }

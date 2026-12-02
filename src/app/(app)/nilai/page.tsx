@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { getSession } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { requireRole } from "@/lib/guard";
@@ -7,10 +8,20 @@ import { createNilai, deleteNilai } from "@/app/actions";
 import { PRED_TONE, predikat, TIPE_NILAI } from "@/lib/grading";
 import { GenerateNilaiPanel } from "./generate-nilai";
 
-export default async function NilaiPage() {
+export default async function NilaiPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ tipe?: string }>;
+}) {
   const user = await getSession();
   if (!user) return null;
   requireRole(user.role, ["ADMIN", "GURU", "SISWA", "KEPSEK", "KURIKULUM"]);
+
+  const { tipe: tipeParam } = await searchParams;
+  const tipeFilter =
+    tipeParam && TIPE_NILAI.includes(tipeParam as (typeof TIPE_NILAI)[number])
+      ? tipeParam
+      : "SEMUA";
 
   const isSiswa = user.role === "SISWA";
   const isGuru = user.role === "GURU";
@@ -29,12 +40,12 @@ export default async function NilaiPage() {
         },
       },
       guru: { select: { name: true } },
+      asesmen: { select: { id: true, judul: true, jenis: true } },
     },
-    orderBy: { id: "asc" },
+    orderBy: { id: "desc" },
   });
 
-  // Guru hanya boleh melihat dan menilai siswa kelas yang ia ampu, supaya nilai
-  // antar kelas tidak tercampur di halaman yang sama.
+  // Guru melihat nilai siswa di kelas yang ia ampu ATAU nilai dari kuis/tugas yang ia buat.
   const siswaAmpu = user.role === "GURU"
     ? await prisma.kelas.findMany({
         where: { guruId: user.id },
@@ -43,11 +54,16 @@ export default async function NilaiPage() {
     : [];
   const idSiswaAmpu = new Set(siswaAmpu.flatMap((k) => k.siswa.map((s) => s.id)));
 
-  const nilaiTerlihat = isSiswa
+  const nilaiScope = isSiswa
     ? nilai
     : user.role === "GURU"
-      ? nilai.filter((n) => idSiswaAmpu.has(n.siswaId))
+      ? nilai.filter((n) => idSiswaAmpu.has(n.siswaId) || n.guruId === user.id)
       : nilai;
+
+  const nilaiTerlihat =
+    tipeFilter === "SEMUA"
+      ? nilaiScope
+      : nilaiScope.filter((n) => n.tipe === tipeFilter);
 
   const siswa = await prisma.user.findMany({
     where: {
@@ -73,17 +89,37 @@ export default async function NilaiPage() {
   const dapatUbah = (guruId: string) => user.role === "ADMIN" || guruId === user.id;
 
   return (
-    <div>
+    <div className="space-y-4">
       <PageHeader
         title={canGenerate && !canGrade ? "Generate Nilai" : "Penilaian"}
         desc={
           isSiswa
-            ? "Daftar nilai yang sudah masuk."
+            ? "Daftar nilai yang sudah masuk (termasuk hasil kuis & tugas)."
             : canGenerate && !canGrade
               ? "Pantau dan generate rekap nilai siswa."
-              : "Input dan pantau nilai siswa."
+              : "Input dan pantau nilai siswa termasuk nilai otomatis dari kuis & tugas."
         }
       />
+
+      <div className="flex flex-wrap gap-2">
+        {(["SEMUA", ...TIPE_NILAI] as const).map((t) => {
+          const active = tipeFilter === t;
+          const count = t === "SEMUA" ? nilaiScope.length : nilaiScope.filter((n) => n.tipe === t).length;
+          return (
+            <Link
+              key={t}
+              href={t === "SEMUA" ? "/nilai" : `/nilai?tipe=${t}`}
+              className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                active
+                  ? "bg-[#172B4D] text-white"
+                  : "border border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+              }`}
+            >
+              {t === "SEMUA" ? "Semua" : t} ({count})
+            </Link>
+          );
+        })}
+      </div>
 
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="min-w-0 lg:col-span-2">
@@ -115,7 +151,7 @@ export default async function NilaiPage() {
                       </p>
                     </td>
                     <td>
-                      <Badge tone="slate">{n.tipe}</Badge>
+                      <Badge tone={n.tipe === "KUIS" ? "blue" : "slate"}>{n.tipe}</Badge>
                     </td>
                     <td className="text-slate-600">{n.semester}</td>
                     <td className="text-right font-semibold text-slate-800">{n.nilai}</td>
@@ -123,7 +159,15 @@ export default async function NilaiPage() {
                       <Badge tone={PRED_TONE[predikat(n.nilai)]}>{predikat(n.nilai)}</Badge>
                     </td>
                     <td className="truncate text-xs text-slate-500" title={n.catatan ?? undefined}>
-                      {n.catatan ?? "-"}
+                      <span className="block truncate">{n.catatan ?? "-"}</span>
+                      {n.asesmen && (isSiswa || isGuru || user.role === "ADMIN") && (
+                        <Link
+                          href={n.asesmen.jenis === "KUIS" ? `/kuis/${n.asesmen.id}` : `/asesmen/${n.asesmen.id}`}
+                          className="text-[11px] font-semibold text-[#2563EB] hover:underline"
+                        >
+                          Buka {n.asesmen.jenis === "KUIS" ? "Kuis" : "Asesmen"} &rarr;
+                        </Link>
+                      )}
                     </td>
                     {canGrade && (
                       <td className="text-right">

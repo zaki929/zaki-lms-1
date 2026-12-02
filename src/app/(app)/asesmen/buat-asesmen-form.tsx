@@ -9,6 +9,7 @@ type SoalDraft = {
   pertanyaan: string;
   pilihan: string[];
   jawabanBenar: number;
+  pembahasan: string;
   poin: number;
 };
 
@@ -17,6 +18,7 @@ const emptyPg = (): SoalDraft => ({
   pertanyaan: "",
   pilihan: ["", "", "", ""],
   jawabanBenar: 0,
+  pembahasan: "",
   poin: 10,
 });
 
@@ -25,22 +27,38 @@ const emptyEsai = (): SoalDraft => ({
   pertanyaan: "",
   pilihan: [],
   jawabanBenar: 0,
+  pembahasan: "",
   poin: 20,
 });
 
 export function BuatAsesmenForm({
   mapelList,
   kelasList,
+  defaultJenis = "KUIS",
+  lockJenis = false,
+  title = "Buat Kuis / Ujian Baru",
 }: {
   mapelList: { id: string; nama: string }[];
   kelasList: { id: string; nama: string }[];
+  defaultJenis?: "KUIS" | "UJIAN";
+  lockJenis?: boolean;
+  title?: string;
 }) {
   const [soal, setSoal] = useState<SoalDraft[]>([emptyPg()]);
+  const [isLatihan, setIsLatihan] = useState(false);
+  const [tampilkanPembahasan, setTampilkanPembahasan] = useState(true);
+  const [sinkronNilai, setSinkronNilai] = useState(true);
+
   const [state, formAction, pending] = useActionState(
     async (_prev: ActionState, fd: FormData) => {
       const res = await createAsesmen(fd);
       toastFromState(res);
-      if (res?.success) setSoal([emptyPg()]);
+      if (res?.success) {
+        setSoal([emptyPg()]);
+        setIsLatihan(false);
+        setTampilkanPembahasan(true);
+        setSinkronNilai(true);
+      }
       return res;
     },
     undefined
@@ -66,7 +84,7 @@ export function BuatAsesmenForm({
       action={formAction}
       className="space-y-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm"
     >
-      <h3 className="text-sm font-semibold text-slate-700">Buat Kuis / Ujian Baru</h3>
+      <h3 className="text-sm font-semibold text-slate-700">{title}</h3>
 
       {state?.error && (
         <p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
@@ -80,6 +98,10 @@ export function BuatAsesmenForm({
       )}
 
       <input type="hidden" name="soalJson" value={JSON.stringify(soal)} />
+      <input type="hidden" name="isLatihan" value={String(isLatihan)} />
+      <input type="hidden" name="tampilkanPembahasan" value={String(tampilkanPembahasan)} />
+      <input type="hidden" name="sinkronNilai" value={String(sinkronNilai)} />
+      {lockJenis && <input type="hidden" name="jenis" value={defaultJenis} />}
 
       <div>
         <label htmlFor="as-judul" className="block text-sm font-medium text-slate-700">
@@ -89,27 +111,29 @@ export function BuatAsesmenForm({
           id="as-judul"
           name="judul"
           required
-          placeholder="Contoh: Kuis Bab 1 / UTS Ganjil"
+          placeholder={defaultJenis === "KUIS" ? "Contoh: Kuis Bab 1 Aljabar" : "Contoh: Kuis Bab 1 / UTS Ganjil"}
           className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-blue-100"
         />
       </div>
 
       <div className="grid grid-cols-2 gap-3">
-        <div>
-          <label htmlFor="as-jenis" className="block text-sm font-medium text-slate-700">
-            Jenis
-          </label>
-          <select
-            id="as-jenis"
-            name="jenis"
-            defaultValue="KUIS"
-            className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 outline-none focus:border-[#2563EB]"
-          >
-            <option value="KUIS">Kuis</option>
-            <option value="UJIAN">Ujian</option>
-          </select>
-        </div>
-        <div>
+        {!lockJenis && (
+          <div>
+            <label htmlFor="as-jenis" className="block text-sm font-medium text-slate-700">
+              Jenis
+            </label>
+            <select
+              id="as-jenis"
+              name="jenis"
+              defaultValue={defaultJenis}
+              className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 outline-none focus:border-[#2563EB]"
+            >
+              <option value="KUIS">Kuis</option>
+              <option value="UJIAN">Ujian</option>
+            </select>
+          </div>
+        )}
+        <div className={lockJenis ? "col-span-2" : ""}>
           <label htmlFor="as-durasi" className="block text-sm font-medium text-slate-700">
             Durasi (menit)
           </label>
@@ -119,7 +143,7 @@ export function BuatAsesmenForm({
             type="number"
             min={1}
             max={300}
-            defaultValue={30}
+            defaultValue={defaultJenis === "KUIS" ? 20 : 30}
             required
             className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 outline-none focus:border-[#2563EB]"
           />
@@ -174,6 +198,37 @@ export function BuatAsesmenForm({
           placeholder="Petunjuk pengerjaan..."
           className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 outline-none focus:border-[#2563EB]"
         />
+      </div>
+
+      <div className="space-y-2 rounded-lg border border-slate-200 bg-slate-50/70 p-3 text-xs text-slate-700">
+        <p className="font-semibold text-slate-700">Pengaturan Pengerjaan</p>
+        <label className="flex cursor-pointer items-center gap-2">
+          <input
+            type="checkbox"
+            checked={isLatihan}
+            onChange={(e) => setIsLatihan(e.target.checked)}
+            className="rounded border-slate-300"
+          />
+          <span>Mode Latihan (siswa boleh mengerjakan berulang kali)</span>
+        </label>
+        <label className="flex cursor-pointer items-center gap-2">
+          <input
+            type="checkbox"
+            checked={tampilkanPembahasan}
+            onChange={(e) => setTampilkanPembahasan(e.target.checked)}
+            className="rounded border-slate-300"
+          />
+          <span>Tampilkan kunci jawaban &amp; pembahasan setelah selesai</span>
+        </label>
+        <label className="flex cursor-pointer items-center gap-2">
+          <input
+            type="checkbox"
+            checked={sinkronNilai}
+            onChange={(e) => setSinkronNilai(e.target.checked)}
+            className="rounded border-slate-300"
+          />
+          <span>Sinkronkan nilai otomatis ke halaman Penilaian</span>
+        </label>
       </div>
 
       <div className="space-y-3 border-t border-slate-100 pt-3">
@@ -259,6 +314,14 @@ export function BuatAsesmenForm({
                 ))}
               </div>
             )}
+
+            <input
+              type="text"
+              value={s.pembahasan}
+              onChange={(e) => updateSoal(idx, { pembahasan: e.target.value })}
+              placeholder="Pembahasan / penjelasan jawaban (opsional)..."
+              className="w-full rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs text-slate-700 outline-none focus:border-[#2563EB]"
+            />
           </div>
         ))}
       </div>
@@ -268,7 +331,7 @@ export function BuatAsesmenForm({
         disabled={pending}
         className="w-full rounded-lg bg-[#172B4D] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#243B5A] disabled:opacity-50"
       >
-        {pending ? "Menyimpan..." : "Simpan Asesmen"}
+        {pending ? "Menyimpan..." : lockJenis && defaultJenis === "KUIS" ? "Simpan Kuis" : "Simpan Asesmen"}
       </button>
     </form>
   );

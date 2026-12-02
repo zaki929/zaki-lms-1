@@ -75,6 +75,45 @@ export default async function DashboardPage() {
     })
     : [];
 
+  const kuisSaya = isSiswa
+    ? await prisma.asesmen.findMany({
+        where: { jenis: "KUIS", kelas: { siswa: { some: { id: user.id } } } },
+        include: {
+          mapel: { select: { nama: true } },
+          kelas: { select: { nama: true } },
+          _count: { select: { soal: true } },
+          jawaban: { where: { siswaId: user.id }, orderBy: { percobaan: "desc" }, take: 1 },
+        },
+        orderBy: { dibuatPada: "desc" },
+        take: 5,
+      })
+    : [];
+
+  const [kuisGuru, nilaiKuisGuru] = isGuru
+    ? await Promise.all([
+        prisma.asesmen.findMany({
+          where: { guruId: user.id, jenis: "KUIS" },
+          include: {
+            mapel: { select: { nama: true } },
+            kelas: { select: { nama: true } },
+            soal: { select: { poin: true } },
+            jawaban: { select: { nilaiTotal: true, status: true } },
+          },
+          orderBy: { dibuatPada: "desc" },
+          take: 5,
+        }),
+        prisma.nilai.findMany({
+          where: { guruId: user.id, tipe: "KUIS" },
+          include: {
+            siswa: { select: { name: true, nis: true } },
+            asesmen: { select: { id: true, judul: true } },
+          },
+          orderBy: { id: "desc" },
+          take: 6,
+        }),
+      ])
+    : [[], []];
+
   const rata = nilaiSaya.length
     ? (nilaiSaya.reduce((a, b) => a + b.nilai, 0) / nilaiSaya.length).toFixed(1)
     : "0";
@@ -85,7 +124,7 @@ export default async function DashboardPage() {
         title={`Selamat datang, ${user.name.split(",")[0]}`}
         desc={
           isSiswa
-            ? "Pantau tugas, nilai, dan kehadiran Anda di satu tempat."
+            ? "Pantau tugas, kuis, nilai, dan kehadiran Anda di satu tempat."
             : "Ringkasan tugas dan aktivitas mengajar Anda."
         }
       />
@@ -146,6 +185,156 @@ export default async function DashboardPage() {
               </ul>
             )}
           </Card>
+
+          {isGuru && (
+            <Card
+              title="Kuis yang Saya Buat"
+              action={
+                <Link href="/kuis" className="text-xs font-semibold text-[#2563EB] hover:underline">
+                  Kelola kuis
+                </Link>
+              }
+            >
+              {kuisGuru.length === 0 ? (
+                <EmptyState message="Belum ada kuis yang Anda buat." />
+              ) : (
+                <ul className="divide-y divide-slate-100">
+                  {kuisGuru.map((k) => {
+                    const totalMaks = k.soal.reduce((a, s) => a + s.poin, 0);
+                    const selesai = k.jawaban.filter((j) => j.status === "selesai");
+                    const rataKuis =
+                      selesai.length > 0 && totalMaks > 0
+                        ? (
+                            selesai.reduce(
+                              (a, j) => a + Math.min(100, (j.nilaiTotal / totalMaks) * 100),
+                              0
+                            ) / selesai.length
+                          ).toFixed(1)
+                        : null;
+                    return (
+                      <li key={k.id} className="flex items-center justify-between gap-3 py-3">
+                        <div className="min-w-0">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <p className="truncate text-sm font-medium text-slate-800">{k.judul}</p>
+                            {k.isLatihan && <Badge tone="green">Latihan</Badge>}
+                          </div>
+                          <p className="text-xs text-slate-500">
+                            {k.kelas.nama} &bull; {k.mapel.nama} &bull; {k.jawaban.length} pengerjaan
+                            {rataKuis !== null ? ` • Rata-rata ${rataKuis}` : ""}
+                          </p>
+                        </div>
+                        <Link
+                          href={`/kuis/${k.id}`}
+                          className="shrink-0 rounded-md bg-[#172B4D] px-2.5 py-1 text-xs font-semibold text-white transition hover:bg-[#243B5A]"
+                        >
+                          Lihat Nilai
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </Card>
+          )}
+
+          {isGuru && (
+            <Card
+              title="Nilai Kuis Siswa Terbaru"
+              action={
+                <Link href="/nilai?tipe=KUIS" className="text-xs font-semibold text-[#2563EB] hover:underline">
+                  Buka Penilaian
+                </Link>
+              }
+            >
+              {nilaiKuisGuru.length === 0 ? (
+                <EmptyState message="Belum ada nilai kuis siswa yang masuk." />
+              ) : (
+                <table className="w-full text-sm">
+                  <thead>
+                    <tr className="border-b text-left text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+                      <th className="py-2">Siswa</th>
+                      <th className="py-2">Kuis</th>
+                      <th className="py-2 text-right">Nilai</th>
+                      <th className="py-2 text-right">Predikat</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {nilaiKuisGuru.map((n) => (
+                      <tr key={n.id}>
+                        <td className="py-2 font-medium text-slate-800">{n.siswa.name}</td>
+                        <td className="py-2 text-xs text-slate-600">
+                          {n.asesmen ? (
+                            <Link href={`/kuis/${n.asesmen.id}`} className="text-[#2563EB] hover:underline">
+                              {n.asesmen.judul}
+                            </Link>
+                          ) : (
+                            n.catatan ?? "Kuis"
+                          )}
+                        </td>
+                        <td className="py-2 text-right font-semibold tabular-nums text-slate-900">
+                          {n.nilai}
+                        </td>
+                        <td className="py-2 text-right">
+                          <Badge tone={PRED_TONE[predikat(n.nilai)]}>
+                            {predikat(n.nilai)}
+                          </Badge>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              )}
+            </Card>
+          )}
+
+          {isSiswa && (
+            <Card
+              title="Kuis Saya"
+              action={
+                <Link href="/kuis" className="text-xs font-semibold text-[#2563EB] hover:underline">
+                  Semua kuis
+                </Link>
+              }
+            >
+              {kuisSaya.length === 0 ? (
+                <EmptyState message="Belum ada kuis untuk kelas Anda." />
+              ) : (
+                <ul className="divide-y divide-slate-100">
+                  {kuisSaya.map((k) => {
+                    const sub = k.jawaban[0];
+                    return (
+                      <li key={k.id} className="flex items-center justify-between gap-3 py-3">
+                        <div className="min-w-0">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <p className="truncate text-sm font-medium text-slate-800">{k.judul}</p>
+                            {k.isLatihan && <Badge tone="green">Latihan</Badge>}
+                          </div>
+                          <p className="text-xs text-slate-500">
+                            {k.mapel.nama} &bull; {k._count.soal} soal &bull; {k.durasiMenit} menit
+                          </p>
+                        </div>
+                        <div className="flex shrink-0 items-center gap-2">
+                          {sub ? (
+                            <Badge tone={sub.status === "selesai" ? "green" : "amber"}>
+                              {sub.status === "selesai" ? `Skor: ${sub.nilaiTotal}` : "Menunggu"}
+                            </Badge>
+                          ) : (
+                            <Badge tone="blue">Belum</Badge>
+                          )}
+                          <Link
+                            href={`/kuis/${k.id}`}
+                            className="rounded-md bg-[#172B4D] px-2.5 py-1 text-xs font-semibold text-white transition hover:bg-[#243B5A]"
+                          >
+                            {sub ? (k.isLatihan ? "Ulangi" : "Hasil") : "Kerjakan"}
+                          </Link>
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </Card>
+          )}
 
           {isSiswa && (
             <Card title="Nilai Saya">

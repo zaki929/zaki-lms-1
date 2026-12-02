@@ -21,4 +21,4 @@ export const PRED_TONE: Record<Predikat, "green" | "blue" | "amber" | "red"> = {
   D: "red",
 };
 
-export const TIPE_NILAI = ["HARIAN", "TUGAS", "UTS", "UAS"] as const;
+export const TIPE_NILAI = ["HARIAN", "TUGAS", "KUIS", "UTS", "UAS"] as const;

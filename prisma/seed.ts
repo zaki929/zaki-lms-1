@@ -6,7 +6,7 @@ const prisma = new PrismaClient();
 async function main() {
   const hash = (p: string) => bcrypt.hashSync(p, 10);
 
-  // ===== Users =====
+  // ===== Bersihkan semua data =====
   await prisma.jawabanAsesmen.deleteMany();
   await prisma.soalAsesmen.deleteMany();
   await prisma.asesmen.deleteMany();
@@ -27,6 +27,7 @@ async function main() {
   await prisma.kelas.deleteMany();
   await prisma.user.deleteMany();
 
+  // ===== Users =====
   const admin = await prisma.user.create({
     data: {
       name: "Messi",
@@ -107,6 +108,7 @@ async function main() {
   });
 
   // ===== Kelas =====
+  // MongoDB many-to-many: buat dulu, lalu update array IDs
   const kelasX = await prisma.kelas.create({
     data: {
       nama: "XII PPLG 1",
@@ -114,7 +116,7 @@ async function main() {
       tahun: "2025/2026",
       wali: "Pedro",
       guruId: guru.id,
-      siswa: { connect: [{ id: siswa1.id }, { id: siswa2.id }] },
+      siswaIds: [siswa1.id, siswa2.id],
     },
   });
 
@@ -125,8 +127,22 @@ async function main() {
       tahun: "2025/2026",
       wali: "Amir",
       guruId: guru2.id,
-      siswa: { connect: [{ id: siswa3.id }] },
+      siswaIds: [siswa3.id],
     },
+  });
+
+  // Update sisi User: kelasDiikutiIds (many-to-many SiswaKelas)
+  await prisma.user.update({
+    where: { id: siswa1.id },
+    data: { kelasDiikutiIds: [kelasX.id] },
+  });
+  await prisma.user.update({
+    where: { id: siswa2.id },
+    data: { kelasDiikutiIds: [kelasX.id] },
+  });
+  await prisma.user.update({
+    where: { id: siswa3.id },
+    data: { kelasDiikutiIds: [kelasXI.id] },
   });
 
   // ===== Mapel =====
@@ -135,7 +151,7 @@ async function main() {
       nama: "Matematika Wajib",
       kode: "MTK",
       deskripsi: "Mempelajari perhitungan, aljabar, dan geometri.",
-      kelas: { connect: [{ id: kelasX.id }, { id: kelasXI.id }] },
+      kelasIds: [kelasX.id, kelasXI.id],
     },
   });
   const bing = await prisma.mapel.create({
@@ -143,7 +159,7 @@ async function main() {
       nama: "Bahasa Inggris",
       kode: "BIG",
       deskripsi: "Mempelajari kemampuan berbahasa Inggris: grammar, vocabulary, dan writing.",
-      kelas: { connect: [{ id: kelasX.id }] },
+      kelasIds: [kelasX.id],
     },
   });
   const pjk = await prisma.mapel.create({
@@ -151,7 +167,7 @@ async function main() {
       nama: "PJOK",
       kode: "PJOK",
       deskripsi: "Pendidikan Pancasila dan Kewarganegaraan.",
-      kelas: { connect: [{ id: kelasX.id }] },
+      kelasIds: [kelasX.id],
     },
   });
   const bindo = await prisma.mapel.create({
@@ -159,7 +175,7 @@ async function main() {
       nama: "Basis Data",
       kode: "BDD",
       deskripsi: "Mempelajari perancangan, pembuatan, dan pengelolaan basis data menggunakan SQL.",
-      kelas: { connect: [{ id: kelasXI.id }] },
+      kelasIds: [kelasXI.id],
     },
   });
   const jepang = await prisma.mapel.create({
@@ -167,12 +183,23 @@ async function main() {
       nama: "Bahasa Jepang",
       kode: "JPN",
       deskripsi: "Mempelajari dasar bahasa Jepang: hiragana, katakana, dan kanji.",
-      kelas: { connect: [{ id: kelasX.id }, { id: kelasXI.id }] },
+      kelasIds: [kelasX.id, kelasXI.id],
     },
+  });
+
+  // Update sisi Kelas: mapelIds
+  await prisma.kelas.update({
+    where: { id: kelasX.id },
+    data: { mapelIds: [mtk.id, bing.id, pjk.id, jepang.id] },
+  });
+  await prisma.kelas.update({
+    where: { id: kelasXI.id },
+    data: { mapelIds: [mtk.id, bindo.id, jepang.id] },
   });
 
   // ===== Jadwal =====
   const hari = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat"];
+  const mapelRotasi = [mtk, bing, pjk];
   for (let i = 0; i < hari.length; i++) {
     await prisma.jadwal.create({
       data: {
@@ -181,7 +208,7 @@ async function main() {
         jamSelesai: "08:45",
         ruangan: `R.${100 + i}`,
         kelasId: kelasX.id,
-        mapelId: [mtk, bing, pjk][i % 3].id,
+        mapelId: mapelRotasi[i % 3].id,
       },
     });
   }
@@ -229,7 +256,6 @@ async function main() {
     },
   });
 
-  // Tugas tambahan khusus kelas XII PPLG 2 (Basis Data & Bahasa Jepang)
   await prisma.tugas.create({
     data: {
       judul: "Praktikum SQL: CRUD pada Tabel Siswa",
@@ -523,7 +549,7 @@ async function main() {
     },
   });
 
-  console.log("Seed selesai. Akun demo:");
+  console.log("✅ Seed selesai (MongoDB). Akun demo:");
   console.log("  admin@sekolah.test / admin123");
   console.log("  kepsek@sekolah.test / kepsek123");
   console.log("  kurikulum@sekolah.test / kurikulum123");

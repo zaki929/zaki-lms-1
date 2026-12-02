@@ -13,6 +13,7 @@ import { ToastHost } from "@/components/toast";
 const ICONS: Record<string, string> = {
   LayoutDashboard: "M3 12l9-8 9 8M5 10v10h14V10",
   ClipboardList: "M9 4h6v3H9zM7 5H5v16h14V5h-2M8 12h8M8 16h5",
+  ListChecks: "M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2",
   ClipboardCheck: "M9 4h6v3H9zM7 5H5v16h14V5h-2M9 14l2 2 4-4",
   GraduationCap: "M12 4l10 5-10 5L2 9zM6 11v5c0 1 3 2 6 2s6-1 6-2v-5",
   CalendarCheck: "M4 6h16v14H4zM4 10h16M9 3v4M15 3v4m-4 4l2 2 4-4",
